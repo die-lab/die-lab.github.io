@@ -1,0 +1,9 @@
+# Pensieri del giorno per il pileup di read nella home.
+# Aggiungi in cima una voce per ogni pensiero; le vecchie restano e continuano
+# a comparire a caso quando si passa il mouse su una read.
+#
+# - date: 2026-12-03
+#   text: "Il tuo pensiero qui."
+#
+# Se la lista è vuota, le read mostrano frasi in triestino.
+[]

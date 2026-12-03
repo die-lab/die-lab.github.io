@@ -23,11 +23,18 @@
       h1 .w { display: inline-block; white-space: nowrap; }
       h1 .f1 { font-family: "Playfair Display", serif; font-style: italic; font-weight: 600; text-transform: none; }
       h1 .f2 { font-family: "Space Mono", monospace; font-weight: 700; }
-    </style> </head> <body> <header> <a href="/">← Diego Carli</a> <nav><a href="/papers/">Publications</a><a href="/curriculum/">CV</a></nav> </header> <main> <div class="kicker">Web app · Italian</div> <h1>Carniere</h1> <p>A web app for recreational fishing: pick a spot, see seabed depth and sea marks, get an activity estimate for the next 12 hours, and log your catches to refine the advice.</p> <div class="btns"> <a href="https://die-lab.github.io/carniere/">Open app</a><a href="https://github.com/die-lab/carniere" rel="external nofollow noopener" target="_blank">Code on GitHub</a> </div> </main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <script>
+      html.embedded { scrollbar-width: none; overscroll-behavior: contain; }
+      .embedded header, .embedded footer { display: none; }
+      .embedded body { cursor: pointer; }
+      .embedded main { padding-top: 48px; }
+    </style> <script>
+      /* shown inside the home page preview */
+      if (window.self !== window.top) document.documentElement.classList.add("embedded");
+    </script> </head> <body> <header> <a href="/">← Diego Carli</a> <nav><a href="/papers/">Publications</a><a href="/curriculum/">CV</a></nav> </header> <main> <div class="kicker">Web app · Italian</div> <h1>Carniere</h1> <p>A web app for recreational fishing: pick a spot, see seabed depth and sea marks, get an activity estimate for the next 12 hours, and log your catches to refine the advice.</p> <div class="btns"> <a href="https://die-lab.github.io/carniere/">Open app</a><a href="https://github.com/die-lab/carniere" rel="external nofollow noopener" target="_blank">Code on GitHub</a> </div> </main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <script>
       /* title scramble on opening, same effect as the home page */
       (() => {
         const el = document.querySelector("h1");
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (window.self !== window.top || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const text = el.textContent.trim(),
           glyphs = "ACGUTNRYÖØ#*",
           spans = [];

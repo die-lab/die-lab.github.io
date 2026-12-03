@@ -113,6 +113,11 @@
         pointer-events: none;
         background: linear-gradient(90deg, rgba(15, 20, 18, 0.8) 0%, rgba(15, 20, 18, 0.5) 32%, rgba(15, 20, 18, 0) 58%);
       }
+      @media (max-width: 700px) {
+        .intro::before {
+          background: rgba(15, 20, 18, 0.62);
+        }
+      }
       .intro > *:not(.scroll-hint):not(.hint) {
         position: relative;
       }
@@ -175,6 +180,150 @@
       .intro {
         padding-top: 80px;
         padding-bottom: 72px;
+      }
+
+      /* ===== Sezione aperta dentro la pagina =====
+         Cliccando una voce la sua pagina viene caricata qui, senza uscire. */
+      body.locked {
+        overflow: hidden;
+      }
+      .wipe {
+        position: fixed;
+        inset: 0;
+        z-index: 39;
+        background: var(--accent);
+        clip-path: inset(100% 0 0 0);
+        pointer-events: none;
+      }
+      .panel {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: var(--bg);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        visibility: hidden;
+      }
+      .panel .bar {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 24px;
+        background: var(--bg);
+        border-bottom: 1px solid #222a26;
+        font:
+          700 11px/1 "Space Mono",
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .panel .bar button {
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid currentColor;
+        border-radius: 99px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .panel .bar span {
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .panel article {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 8vh 24px 12vh;
+        line-height: 1.55;
+        overflow-wrap: break-word;
+      }
+      .panel .kicker {
+        font:
+          700 11px "Space Mono",
+          monospace;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .panel h1 {
+        font-size: clamp(36px, 8vw, 92px);
+        line-height: 0.95;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+        margin: 14px 0 28px;
+      }
+      .panel h2 {
+        font:
+          700 12px "Space Mono",
+          monospace;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin: 56px 0 8px;
+      }
+      .panel p,
+      .panel li {
+        color: #c9c5b9;
+        font-size: 17px;
+      }
+      .panel p + p {
+        margin-top: 16px;
+      }
+      .panel ul {
+        list-style: none;
+      }
+      .panel li {
+        padding: 10px 0;
+        border-bottom: 1px solid #252c29;
+      }
+      .panel li strong,
+      .panel p strong {
+        color: var(--fg);
+        font-weight: 600;
+      }
+      .panel em.hl {
+        font-family: "Playfair Display", serif;
+        color: var(--accent);
+      }
+      .panel small {
+        display: block;
+        font:
+          400 12px "Space Mono",
+          monospace;
+        color: #8d948d;
+      }
+      .panel .btns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+      }
+      .panel .btns a {
+        border: 1px solid var(--fg);
+        border-radius: 99px;
+        padding: 10px 18px;
+        font:
+          700 12px "Space Mono",
+          monospace;
+        text-transform: uppercase;
+        text-decoration: none;
+      }
+      .panel .btns a:hover {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .panel .loading {
+        font:
+          400 12px "Space Mono",
+          monospace;
+        color: var(--muted);
       }
 
       /* ===== Anteprima centrale ===== */
@@ -402,7 +551,7 @@
           display: none;
         }
       }
-    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a class="opt" href="/papers/">Publications</a> <a class="opt" href="/curriculum/">CV</a> <a href="/">Main<span class="sfx"> site</span></a> <a href="/classic/">Classic<span class="sfx"> site</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Click the picture</div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="cursor" id="cursor"></div> <script>
+    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a class="opt" href="/papers/">Publications</a> <a class="opt" href="/curriculum/">CV</a> <a href="/">Main<span class="sfx"> site</span></a> <a href="/classic/">Classic<span class="sfx"> site</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Click the picture</div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
       /* =====================================================
          1) CONTENUTI
          Voci scritte a mano; ogni voce apre una pagina in site/.
@@ -759,7 +908,7 @@
             row.addEventListener("mouseenter", () => {
               if (performance.now() - lastScroll > 250) setActive(i);
             });
-            row.addEventListener("click", () => location.assign(it.url));
+            row.addEventListener("click", () => openSection(it.url));
             row.addEventListener("keydown", (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -804,7 +953,7 @@
         doc.addEventListener("click", (e) => {
           e.preventDefault();
           const link = e.target.closest("a[href]");
-          location.assign(link ? link.href : pageUrl);
+          openSection(link ? link.href : pageUrl);
         });
         /* arrivati in fondo (o in cima) alla pagina, il menu sotto non deve muoversi */
         doc.addEventListener(
@@ -876,14 +1025,22 @@
         const cv = document.getElementById("bases"),
           x = cv.getContext("2d"),
           intro = document.querySelector(".intro");
-        let D;
+        let D,
+          LINES = [];
         try {
-          const r = await fetch("/assets/img/hero-letters.json");
+          const [r, rl] = await Promise.all([fetch("/assets/img/hero-letters.json"), fetch("/assets/img/hero-lines.svg")]);
           if (!r.ok) return;
           D = await r.json();
+          /* contorni del disegno a linee: un tracciato per gruppo di colore, stessi gruppi delle lettere */
+          if (rl.ok) {
+            const svg = new DOMParser().parseFromString(await rl.text(), "image/svg+xml");
+            LINES = [...svg.querySelectorAll("path")].map((p) => ({ g: +p.dataset.g, path: new Path2D(p.getAttribute("d")) }));
+          }
         } catch (e) {
           return;
         }
+        const SVG_W = 960,
+          t0 = performance.now();
         const ABC = "ACGU",
           CW = 11,
           CH = 14,
@@ -944,7 +1101,7 @@
           for (let y = 4; y < H; y += CH)
             for (let X = 4; X < W; X += CW) {
               const [l, g] = sample(X + CW / 2, y + CH / 2);
-              cells.push({ x: X, y, g, l, a: 0.04 + (l / 9) ** 1.4 * 0.62, ch: ABC[(Math.random() * 4) | 0] });
+              cells.push({ x: X, y, g, l, a: 0.03 + (l / 9) ** 1.4 * (LINES.length ? 0.3 : 0.62), ch: ABC[(Math.random() * 4) | 0] });
             }
           kick();
         }
@@ -995,8 +1152,32 @@
             x.globalAlpha = a;
             x.fillText(c.ch, c.x, c.y);
           }
+          /* contorni sopra le lettere, allineati alla foto (specchiata, viso a destra) */
+          if (LINES.length) {
+            const s = Math.max(W / D.w, H / D.h),
+              iw = D.w * s,
+              ih = D.h * s,
+              ox = Math.min(0, Math.max(W - iw, W * 0.5 - iw * 0.72)),
+              oy = (H - ih) / 2,
+              k = iw / SVG_W,
+              intro = reduce ? 1 : Math.min(1, (now - t0) / 1400);
+            x.save();
+            x.transform(-k, 0, 0, k, ox + iw, oy);
+            x.lineWidth = 1.1 / k;
+            x.lineJoin = "round";
+            for (const L of LINES) {
+              const v = la[L.g] || 0;
+              let a = (L.g === hoverG ? 0.85 : 0.5) * fade * intro;
+              x.strokeStyle = v ? COLORS[L.g] : FG;
+              if (v) a = Math.max(a, 0.9 * v);
+              if (a < 0.02) continue;
+              x.globalAlpha = a;
+              x.stroke(L.path);
+            }
+            x.restore();
+          }
           x.globalAlpha = 1;
-          return Object.keys(la).length > 0;
+          return Object.keys(la).length > 0 || now - t0 < 1500;
         }
         /* disegna solo quando qualcosa si muove, poi si ferma */
         function kick() {
@@ -1099,5 +1280,118 @@
         scramble(nameEl, "smithRNAs", 700).then(() => setTimeout(() => scramble(nameEl, "die-lab", 700), 3500));
       });
 
+      /* =====================================================
+         11) SEZIONI APERTE DENTRO LA PAGINA
+         Le voci dell'indice, l'anteprima, Publications e CV non portano
+         a un'altra pagina: il contenuto viene caricato nel pannello.
+         Il tasto indietro (anche del telefono) ed Esc lo chiudono.
+         ===================================================== */
+      const panel = document.getElementById("panel"),
+        wipeEl = document.getElementById("wipe"),
+        secBody = document.getElementById("secBody"),
+        secPath = document.getElementById("secPath"),
+        secCache = {};
+      let secOpen = false,
+        secFocus = null;
+      const sameSite = (url) => new URL(url, location.href).origin === location.origin;
+      const pathOf = (url) => new URL(url, location.href).pathname;
+      const slugOf = (path) => path.replace(/^\/|\/$/g, "").replace(/\//g, "-");
+      /* le pagine che si possono aprire qui: tutte le voci dell'indice più Publications e CV */
+      const sections = () => [...items.map((it) => it.url), "/papers/", "/curriculum/"];
+      async function loadSection(path) {
+        if (!secCache[path]) {
+          secCache[path] = fetch(path)
+            .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+            .then((html) => {
+              const doc = new DOMParser().parseFromString(html, "text/html"),
+                main = doc.querySelector("main");
+              return { title: doc.querySelector("h1")?.textContent.trim() || "", html: main ? main.innerHTML : "" };
+            });
+          secCache[path].catch(() => delete secCache[path]);
+        }
+        return secCache[path];
+      }
+      async function openSection(url, push = true) {
+        if (!sameSite(url)) {
+          window.open(url, "_blank", "noopener");
+          return;
+        }
+        const path = pathOf(url);
+        if (path === location.pathname) return closeSection();
+        if (push) history.pushState({ sec: path }, "", "#" + slugOf(path));
+        secPath.textContent = path;
+        const wasOpen = secOpen;
+        if (!secOpen) {
+          secOpen = true;
+          secFocus = document.activeElement;
+          document.body.classList.add("locked");
+          panel.setAttribute("aria-hidden", "false");
+          secBody.innerHTML = '<p class="loading">Loading…</p>';
+          const d = reduce ? 0.01 : 1;
+          tick();
+          await gsap.fromTo(wipeEl, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.5 * d, ease: "expo.inOut" });
+          gsap.set(panel, { visibility: "visible", opacity: 1 });
+          gsap.to(wipeEl, { clipPath: "inset(0 0 100% 0)", duration: 0.5 * d, ease: "expo.inOut" });
+        }
+        try {
+          const sec = await loadSection(path);
+          secBody.innerHTML = sec.html;
+          document.getElementById("secTitle")?.removeAttribute("id");
+          secBody.querySelector("h1")?.setAttribute("id", "secTitle");
+        } catch (e) {
+          secBody.innerHTML = `<p class="loading">This page could not be loaded.</p><div class="btns"><a href="${path}">Open it anyway</a></div>`;
+        }
+        panel.scrollTop = 0;
+        if (!reduce) gsap.from(secBody.children, { y: 24, opacity: 0, duration: 0.5, stagger: 0.04, ease: "power3.out" });
+        if (!wasOpen) document.getElementById("secBack").focus({ preventScroll: true });
+      }
+      async function closeSection() {
+        if (!secOpen) return;
+        secOpen = false;
+        const d = reduce ? 0.01 : 1;
+        await gsap.to(panel, { opacity: 0, duration: 0.3 * d });
+        gsap.set(panel, { visibility: "hidden" });
+        panel.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("locked");
+        if (secFocus) secFocus.focus({ preventScroll: true });
+      }
+      function secBackAction() {
+        if (history.state && history.state.sec) history.back();
+        else {
+          history.replaceState(null, "", location.pathname);
+          closeSection();
+        }
+      }
+      document.getElementById("secBack").addEventListener("click", secBackAction);
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && secOpen) secBackAction();
+      });
+      addEventListener("popstate", (e) => {
+        if (e.state && e.state.sec) openSection(e.state.sec, false);
+        else closeSection();
+      });
+      /* link dentro la sezione: le pagine del sito si aprono qui, gli altri in una nuova scheda */
+      secBody.addEventListener("click", (e) => {
+        const a = e.target.closest("a[href]");
+        if (!a) return;
+        e.preventDefault();
+        openSection(a.href);
+      });
+      document.querySelectorAll('header a[href="/papers/"], header a[href="/curriculum/"]').forEach((a) =>
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          openSection(a.href);
+        })
+      );
+
       build();
+      /* link diretto a una sezione, es. /extended/#research-smithrnas */
+      {
+        const h = location.hash.slice(1),
+          path = sections().find((u) => slugOf(u) === h);
+        if (path) {
+          history.replaceState(null, "", location.pathname);
+          openSection(path);
+        }
+      }
     </script> </body> </html>

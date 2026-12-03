@@ -1109,7 +1109,8 @@ permalink: /
             row.addEventListener("mouseenter", () => {
               if (performance.now() - lastScroll > 250) setActive(i);
             });
-            row.addEventListener("click", () => openSection(it.url));
+            /* nessuna pagina dedicata: il click (o il tocco sul telefono) mostra solo l'anteprima */
+            row.addEventListener("click", () => (phone.matches ? focusSection(it.url) : setActive(i)));
             row.addEventListener("keydown", (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -1135,7 +1136,7 @@ permalink: /
         tick();
       }
 
-      /* anteprima viva: scorrendo sul riquadro scorre la pagina, cliccando la si apre */
+      /* anteprima viva: scorrendo sul riquadro scorre la pagina (solo anteprima, nessuna pagina dedicata) */
       const frame = document.getElementById("previewFrame"),
         phone = matchMedia("(max-width: 700px)");
       let pageUrl = "",
@@ -1153,8 +1154,9 @@ permalink: /
         frame.classList.add("ready");
         doc.addEventListener("click", (e) => {
           e.preventDefault();
+          /* niente pagine dedicate: solo i link esterni si aprono, in una nuova scheda */
           const link = e.target.closest("a[href]");
-          openSection(link ? link.href : pageUrl);
+          if (link && new URL(link.href).origin !== location.origin) window.open(link.href, "_blank", "noopener");
         });
         /* arrivati in fondo (o in cima) alla pagina, il menu sotto non deve muoversi */
         doc.addEventListener(
@@ -1546,10 +1548,20 @@ permalink: /
         e.preventDefault();
         openSection(a.href);
       });
+      /* Publications / CV in alto: niente pagina dedicata, porta alla voce del menu e ne mostra l'anteprima */
+      function focusSection(path) {
+        const i = items.findIndex((it) => it.url === path || it.url.startsWith(path));
+        if (i < 0) return;
+        /* porta la riga sulla stessa linea che usa lo scroll del menu (più in basso sul telefono) */
+        const b = rows[i].getBoundingClientRect(),
+          mid = innerHeight * (phone.matches ? 0.8 : 0.5);
+        scrollTo({ top: scrollY + b.top + b.height / 2 - mid, behavior: reduce ? "auto" : "smooth" });
+        setActive(i);
+      }
       document.querySelectorAll('header a[href="/papers/"], header a[href="/curriculum/"]').forEach((a) =>
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          openSection(a.href);
+          focusSection(a.getAttribute("href"));
         })
       );
 
@@ -1744,8 +1756,7 @@ permalink: /
         }).observe(box);
         function loop(now) {
           if (!on) return;
-          /* si ferma mentre un testo è aperto, così la read resta sotto il cursore */
-          if (!reduce && !shown) t += Math.min(50, now - last || 16) / 1000;
+          if (!reduce) t += Math.min(50, now - last || 16) / 1000;
           last = now;
           draw();
           requestAnimationFrame(loop);
@@ -1759,7 +1770,7 @@ permalink: /
           path = sections().find((u) => slugOf(u) === h);
         if (path) {
           history.replaceState(null, "", location.pathname);
-          openSection(path);
+          focusSection(path);
         }
       }
     </script>

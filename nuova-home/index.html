@@ -163,16 +163,6 @@ permalink: /
         padding-bottom: 72px;
       }
 
-      .row .pdf {
-        display: block;
-        width: max-content;
-        margin-top: 6px;
-        font:
-          400 10px "Space Mono",
-          monospace;
-        color: var(--accent);
-      }
-
       /* ===== Anteprima centrale ===== */
       .preview {
         position: fixed;
@@ -300,112 +290,6 @@ permalink: /
         flex-wrap: wrap;
       }
 
-      /* ===== Transizione / dettaglio ===== */
-      .stage {
-        position: fixed;
-        inset: 0;
-        z-index: 30;
-        pointer-events: none;
-        visibility: hidden;
-      }
-      .stage.open {
-        pointer-events: auto;
-      }
-      .wipe {
-        position: absolute;
-        inset: 0;
-        background: var(--accent);
-        clip-path: inset(100% 0 0 0);
-      }
-      /* l'immagine è sempre a tutto schermo: si anima solo il "ritaglio" (clip-path),
-         così non cambia dimensione a ogni frame e non tremola */
-      .hero {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        will-change: clip-path;
-      }
-      .hero img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      body.locked {
-        overflow: hidden;
-      }
-      .stage {
-        touch-action: none;
-        overscroll-behavior: contain;
-      }
-      .hero::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, 0.65));
-      }
-      .title {
-        position: absolute;
-        left: 0;
-        right: 0;
-        text-align: center;
-        color: #111;
-        font: 800 clamp(22px, 5.5vw, 76px) / 1 Inter;
-        text-transform: uppercase;
-        white-space: nowrap;
-        letter-spacing: -0.02em;
-      }
-      .title span {
-        display: inline-block;
-        min-width: 0.25em;
-      }
-      .detail {
-        position: absolute;
-        left: 24px;
-        right: 24px;
-        bottom: 28px;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: end;
-        gap: 24px;
-        color: #fff;
-        opacity: 0;
-      }
-      .detail .kicker {
-        font:
-          700 11px "Space Mono",
-          monospace;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--accent);
-        margin-bottom: 10px;
-      }
-      .detail p {
-        max-width: 560px;
-        font-size: 15px;
-        line-height: 1.55;
-      }
-      .detail .btns {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-      }
-      .btn {
-        border: 1px solid #fff;
-        padding: 10px 16px;
-        border-radius: 99px;
-        font:
-          700 11px "Space Mono",
-          monospace;
-        text-transform: uppercase;
-        text-decoration: none;
-        white-space: nowrap;
-      }
-      .btn.primary {
-        background: #fff;
-        color: #111;
-      }
-
       .cursor {
         position: fixed;
         left: 0;
@@ -464,12 +348,6 @@ permalink: /
         .preview .cap {
           display: none;
         }
-        .detail {
-          grid-template-columns: 1fr;
-        }
-        .detail .btns {
-          justify-content: flex-start;
-        }
       }
     </style>
   </head>
@@ -510,21 +388,6 @@ permalink: /
       <a href="https://orcid.org/0009-0003-3007-3737">ORCID</a>
     </footer>
 
-    <section class="stage" id="stage" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="title">
-      <div class="wipe"></div>
-      <div class="hero"><img id="heroImg" alt="" /></div>
-      <h2 class="title" id="title"></h2>
-      <div class="detail">
-        <div>
-          <div class="kicker" id="kicker"></div>
-          <p id="desc"></p>
-        </div>
-        <div class="btns">
-          <button class="btn" id="back">← Back</button>
-          <a class="btn primary" id="go" href="#">Open →</a>
-        </div>
-      </div>
-    </section>
 
     <div class="cursor" id="cursor"></div>
 
@@ -541,7 +404,6 @@ permalink: /
           c: ["#10201b", "#ff7a45"],
           desc: "Small RNAs of mitochondrial origin: how to find them in sequencing data, how widespread they are across animals, and what they may regulate.",
           url: "/research/smithrnas/",
-          go: "Read more",
         },
         {
           name: "Mitochondria & sex",
@@ -550,7 +412,6 @@ permalink: /
           c: ["#2b2118", "#e8c48a"],
           desc: "The role of mitochondria in sex determination in bivalves, studied through small RNA-seq and evolutionary genomics.",
           url: "/research/mitochondria-sex/",
-          go: "Read more",
         },
         {
           name: "Wolbachia",
@@ -559,7 +420,6 @@ permalink: /
           c: ["#1a1430", "#c0a3ff"],
           desc: "A possible bacterial origin of these regulatory elements in the endosymbiont Wolbachia.",
           url: "/research/wolbachia/",
-          go: "Read more",
         },
       ];
       const software = [
@@ -570,7 +430,6 @@ permalink: /
           c: ["#0c1a22", "#4fc3ff"],
           desc: "Find small RNA loci on every genome in a sample.",
           url: "/software/smithhunter2/",
-          go: "Read more",
         },
       ];
       const papers = [
@@ -580,9 +439,7 @@ permalink: /
           pattern: "paper",
           c: ["#13222a", "#7fd1c7"],
           desc: "Marturano G, Carli D, et al. SmithRNAs: a common feature among Metazoa. Genome Biology and Evolution 17(11).",
-          url: "https://doi.org/10.1093/gbe/evaf208",
-          pdf: "https://pmc.ncbi.nlm.nih.gov/articles/PMC12628786/pdf/",
-          go: "DOI",
+          url: "/papers/smithrnas/",
         },
         {
           name: "SmithHunter paper",
@@ -590,9 +447,7 @@ permalink: /
           pattern: "paper",
           c: ["#221a12", "#ffb35c"],
           desc: "Marturano G, Carli D, et al. SmithHunter: a workflow for the identification of candidate smithRNAs and their targets. BMC Bioinformatics 25: 286.",
-          url: "https://doi.org/10.1186/s12859-024-05909-0",
-          pdf: "https://bmcbioinformatics.biomedcentral.com/counter/pdf/10.1186/s12859-024-05909-0.pdf",
-          go: "DOI",
+          url: "/papers/smithhunter/",
         },
       ];
       const side = [
@@ -602,8 +457,7 @@ permalink: /
           pattern: "paper",
           c: ["#24121a", "#ff8fa3"],
           desc: "An app for learning the lines of a theatre script: rehearse with your line hidden behind a curtain, jump quickly between scenes, read the whole script. It runs in the browser, installs on the phone and works offline.",
-          url: "https://die-lab.github.io/learning-psf/",
-          go: "Open app",
+          url: "/projects-side/learning-psf/",
         },
         {
           name: "X4 Send",
@@ -611,8 +465,7 @@ permalink: /
           pattern: "pipeline",
           c: ["#101626", "#8fb0ff"],
           desc: "An Android app that sends books and documents over Wi-Fi to an Xteink X4 e-reader running the CrossPoint Reader firmware, converting formats on the phone.",
-          url: "https://github.com/die-lab/x4send",
-          go: "GitHub",
+          url: "/projects-side/x4send/",
         },
         {
           name: "Carniere",
@@ -620,8 +473,7 @@ permalink: /
           pattern: "shell",
           c: ["#0c2024", "#5fd0c5"],
           desc: "A web app for recreational fishing: pick a spot, see seabed depth and sea marks, get an activity estimate for the next 12 hours, and log your catches to refine the advice.",
-          url: "https://die-lab.github.io/carniere/",
-          go: "Open app",
+          url: "/projects-side/carniere/",
         },
       ];
       const more = [
@@ -632,7 +484,6 @@ permalink: /
           c: ["#191919", "#ece8dc"],
           desc: "Experience, education, talks and funding.",
           url: "/curriculum/",
-          go: "CV",
         },
         {
           name: "Repositories",
@@ -641,7 +492,6 @@ permalink: /
           c: ["#0d1a12", "#6be38f"],
           desc: "Pipelines and tools on GitHub.",
           url: "/code/",
-          go: "Repositories",
         },
       ];
       /* =====================================================
@@ -819,26 +669,6 @@ permalink: /
         o.start();
         o.stop(a.currentTime + 0.05);
       }
-      function whoosh(up) {
-        if (!soundOn) return;
-        const a = ac(),
-          t = a.currentTime,
-          len = a.sampleRate * 0.6;
-        const buf = a.createBuffer(1, len, a.sampleRate),
-          d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        const n = a.createBufferSource(),
-          f = a.createBiquadFilter(),
-          g = a.createGain();
-        n.buffer = buf;
-        f.type = "bandpass";
-        f.Q.value = 1.2;
-        f.frequency.setValueAtTime(up ? 400 : 2500, t);
-        f.frequency.exponentialRampToValueAtTime(up ? 2500 : 400, t + 0.5);
-        g.gain.value = 0.22;
-        n.connect(f).connect(g).connect(a.destination);
-        n.start(t);
-      }
       document.getElementById("sound").onclick = (e) => {
         soundOn = !soundOn;
         e.currentTarget.textContent = "Sound: " + (soundOn ? "on" : "off");
@@ -914,14 +744,12 @@ permalink: /
             row.className = "row";
             row.tabIndex = 0;
             row.setAttribute("role", "button");
-            row.innerHTML = `<div class="left"><span class="num">${String(i + 1).padStart(2, "0")}</span><img class="thumb" src="${it.src}" alt=""></div><div></div><div class="name">${it.name}${it.pdf ? `<a class="pdf" href="${it.pdf}" target="_blank" rel="noopener">PDF ↓</a>` : ""}</div>`;
-            row.querySelector(".pdf")?.addEventListener("click", (e) => e.stopPropagation());
+            row.innerHTML = `<div class="left"><span class="num">${String(i + 1).padStart(2, "0")}</span><img class="thumb" src="${it.src}" alt=""></div><div></div><div class="name">${it.name}</div>`;
             row.addEventListener("mouseenter", () => {
               if (performance.now() - lastScroll > 250) setActive(i);
             });
-            row.addEventListener("click", () => (it.pdf ? window.open(it.url, "_blank", "noopener") : openItem(i)));
+            row.addEventListener("click", () => location.assign(it.url));
             row.addEventListener("keydown", (e) => {
-              if (e.target !== row) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 row.click();
@@ -933,13 +761,6 @@ permalink: /
           });
         });
         onScroll();
-        /* link diretto a una scheda, es. /nuova-home/#wolbachia */
-        const h = location.hash.slice(1);
-        const k = items.findIndex((it) => slug(it) === h);
-        if (k >= 0) {
-          history.replaceState(null, "", location.pathname);
-          openItem(k);
-        }
       }
 
       function setActive(i) {
@@ -956,7 +777,7 @@ permalink: /
       const preview = document.querySelector(".preview");
       let previewShown = false;
       function onScroll() {
-        if (!rows.length || stage.classList.contains("open")) return;
+        if (!rows.length) return;
         lastScroll = performance.now();
         const mid = innerHeight / 2;
         let best = 0,
@@ -979,123 +800,6 @@ permalink: /
         if (show) setActive(best);
       }
       addEventListener("scroll", onScroll, { passive: true });
-
-      /* =====================================================
-         6) TRANSIZIONE AL CLICK
-         ===================================================== */
-      const stage = document.getElementById("stage"),
-        wipe = stage.querySelector(".wipe"),
-        hero = stage.querySelector(".hero"),
-        heroImg = document.getElementById("heroImg"),
-        titleEl = document.getElementById("title"),
-        detail = stage.querySelector(".detail"),
-        go = document.getElementById("go");
-      let busy = false,
-        lastFocus = null;
-
-      /* evita che i titoli lunghi escano dallo schermo sul telefono */
-      function fitScale(max) {
-        const w = [...titleEl.children].reduce((a, sp) => a + sp.offsetWidth, 0) || 1;
-        return Math.min(max, (innerWidth - 48) / w);
-      }
-
-      /* ritaglio piccolo al centro (miniatura) e ritaglio pieno (tutto schermo) */
-      function smallClip(scale = 1) {
-        const w = 180 * scale,
-          h = 135 * scale,
-          cy = innerHeight * 0.4;
-        const t = cy - h / 2,
-          b = innerHeight - (cy + h / 2),
-          lr = (innerWidth - w) / 2;
-        return `inset(${t}px ${lr}px ${b}px ${lr}px)`;
-      }
-      const FULL = "inset(0px 0px 0px 0px)";
-      const slug = (it) =>
-        it.name
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/(^-|-$)/g, "");
-
-      /* il tasto "indietro" del browser/telefono chiude la scheda invece di uscire dalla pagina */
-      function openItem(i) {
-        if (busy || stage.classList.contains("open")) return;
-        history.pushState({ item: i }, "", "#" + slug(items[i]));
-        showItem(i);
-      }
-      addEventListener("resize", () => {
-        if (stage.classList.contains("open") && !busy) gsap.set(titleEl, { scale: fitScale(1.4) });
-      });
-      addEventListener("popstate", () => {
-        if (stage.classList.contains("open")) closeItem();
-      });
-
-      async function showItem(i) {
-        if (busy) return;
-        busy = true;
-        document.body.classList.add("locked");
-        lastFocus = document.activeElement;
-        setActive(i);
-        const it = items[i];
-        heroImg.src = it.src;
-        document.getElementById("kicker").textContent = it.kind;
-        document.getElementById("desc").textContent = it.desc;
-        go.textContent = (it.go || "Open") + " →";
-        go.href = it.url;
-        const external = /^https?:/.test(it.url);
-        go.target = external ? "_blank" : "";
-        go.rel = external ? "noopener" : "";
-        stage.classList.add("open");
-        stage.setAttribute("aria-hidden", "false");
-        gsap.set(stage, { visibility: "visible" });
-        gsap.set(hero, { clipPath: smallClip(0.6), opacity: 0 });
-        gsap.set(titleEl, { opacity: 1, color: "#111", top: "40%", y: 90, scale: 1 });
-        gsap.set(detail, { opacity: 0, y: 20 });
-        whoosh(true);
-        const d = reduce ? 0.01 : 1;
-        await gsap.to(wipe, { clipPath: "inset(0% 0 0 0)", duration: 0.55 * d, ease: "expo.inOut" });
-        gsap.to(hero, { clipPath: smallClip(1), opacity: 1, duration: 0.5 * d, ease: "back.out(1.6)" });
-        await scramble(titleEl, it.name.toUpperCase(), reduce ? 10 : 800);
-        await gsap
-          .timeline({ defaults: { ease: "expo.inOut", duration: 1 * d } })
-          .to(hero, { clipPath: FULL })
-          .to(titleEl, { top: "38%", y: 0, color: "#fff", scale: fitScale(1.4) }, "<")
-          .to(detail, { opacity: 1, y: 0, duration: 0.6 * d, ease: "power3.out" }, "-=.3");
-        go.focus();
-        busy = false;
-      }
-
-      async function closeItem() {
-        while (busy) await new Promise((r) => setTimeout(r, 50));
-        if (!stage.classList.contains("open")) return;
-        busy = true;
-        whoosh(false);
-        const d = reduce ? 0.01 : 1;
-        await gsap
-          .timeline({ defaults: { ease: "expo.inOut", duration: 0.8 * d } })
-          .to(detail, { opacity: 0, duration: 0.25 * d })
-          .to(hero, { clipPath: smallClip(0.6), opacity: 0 })
-          .to(titleEl, { opacity: 0, duration: 0.3 * d }, "<")
-          .to(wipe, { clipPath: "inset(0 0 100% 0)", duration: 0.55 * d }, "-=.3");
-        gsap.set(wipe, { clipPath: "inset(100% 0 0 0)" });
-        gsap.set(stage, { visibility: "hidden" });
-        stage.classList.remove("open");
-        stage.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("locked");
-        if (lastFocus) lastFocus.focus({ preventScroll: true });
-        busy = false;
-      }
-      /* "Back" ed Esc tornano indietro nella cronologia: così cronologia e scheda restano allineate */
-      function goBack() {
-        if (history.state && history.state.item !== undefined) history.back();
-        else {
-          history.replaceState(null, "", location.pathname);
-          closeItem();
-        }
-      }
-      document.getElementById("back").onclick = goBack;
-      addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && stage.classList.contains("open")) goBack();
-      });
 
       /* =====================================================
          7) INTRO + CURSORE

@@ -34,7 +34,15 @@
       h1 .w { display: inline-block; white-space: nowrap; }
       h1 .f1 { font-family: "Playfair Display", serif; font-style: italic; font-weight: 600; text-transform: none; }
       h1 .f2 { font-family: "Space Mono", monospace; font-weight: 700; }
+      html.embedded { scrollbar-width: none; overscroll-behavior: contain; }
+      .embedded header, .embedded footer { display: none; }
+      .embedded body { cursor: pointer; }
+      .embedded main { padding-top: 48px; }
     </style>
+    <script>
+      /* shown inside the home page preview */
+      if (window.self !== window.top) document.documentElement.classList.add("embedded");
+    </script>
   </head>
   <body>
     <header>
@@ -54,7 +62,7 @@
       /* title scramble on opening, same effect as the home page */
       (() => {
         const el = document.querySelector("h1");
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (window.self !== window.top || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         const text = el.textContent.trim(),
           glyphs = "ACGUTNRYÖØ#*",
           spans = [];

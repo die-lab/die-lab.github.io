@@ -22,7 +22,7 @@ permalink: /
         --fg: #ece8dc;
         --muted: #6f756f;
         --accent: #ff7a45;
-        --pw: min(36vw, 480px);
+        --pw: min(42vw, 660px);
       }
       * {
         box-sizing: border-box;
@@ -177,6 +177,31 @@ permalink: /
         opacity: 0;
         background: #1b201d;
       }
+      /* quando è visibile sta sopra l'indice e si può cliccare */
+      .preview.on {
+        z-index: 3;
+        pointer-events: auto;
+      }
+      /* la pagina vera, disegnata a 960px e rimpicciolita nel riquadro */
+      .preview iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 960px;
+        height: 720px;
+        border: 0;
+        transform-origin: 0 0;
+        transform: scale(var(--zoom, 0.6));
+        background: var(--bg);
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .preview iframe.ready {
+        opacity: 1;
+      }
+      .preview.on {
+        box-shadow: 0 0 0 1px #2c3531;
+      }
       .preview img {
         position: absolute;
         inset: 0;
@@ -255,7 +280,7 @@ permalink: /
       }
       .row .name {
         padding-left: 24px;
-        font: 800 clamp(15px, 2vw, 26px) / 1 Inter;
+        font: 800 clamp(13px, 1.35vw, 26px) / 1.1 Inter;
         text-transform: uppercase;
         letter-spacing: -0.01em;
         transform-origin: left center;
@@ -342,10 +367,15 @@ permalink: /
         .row.active .name {
           transform: scale(1.12);
         }
+        .preview.on {
+          z-index: 1;
+          pointer-events: none;
+        }
         .preview {
           filter: brightness(0.45);
         }
-        .preview .cap {
+        .preview .cap,
+        .preview iframe {
           display: none;
         }
       }
@@ -380,7 +410,7 @@ permalink: /
       <div class="scroll-hint">↓ Scroll to explore</div>
     </section>
 
-    <div class="preview"><img id="previewImg" alt="" /><span class="cap" id="previewCap"></span></div>
+    <div class="preview"><img id="previewImg" alt="" /><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe></div>
     <main class="list" id="list"></main>
 
     <footer>
@@ -768,10 +798,48 @@ permalink: /
         active = i;
         rows.forEach((r, k) => r.classList.toggle("active", k === i));
         previewImg.src = items[i].src;
+        showPage(items[i].url);
         previewCap.textContent = items[i].kind;
         if (!reduce) gsap.fromTo(previewImg, { scale: 1.08 }, { scale: 1, duration: 0.5, ease: "expo.out", overwrite: true });
         tick();
       }
+
+      /* anteprima viva: scorrendo sul riquadro scorre la pagina, cliccando la si apre */
+      const frame = document.getElementById("previewFrame"),
+        wide = matchMedia("(min-width: 701px)");
+      let pageUrl = "",
+        pageTimer = 0;
+      function showPage(url) {
+        if (!wide.matches) return;
+        pageUrl = url;
+        frame.classList.remove("ready");
+        clearTimeout(pageTimer);
+        /* aspetta che lo scroll del menu si fermi; replace() non riempie la cronologia */
+        pageTimer = setTimeout(() => frame.contentWindow.location.replace(url), 180);
+      }
+      frame.addEventListener("load", () => {
+        const doc = frame.contentDocument;
+        if (!doc || doc.location.pathname !== pageUrl) return;
+        frame.classList.add("ready");
+        doc.addEventListener("click", (e) => {
+          e.preventDefault();
+          const link = e.target.closest("a[href]");
+          location.assign(link ? link.href : pageUrl);
+        });
+        /* arrivati in fondo (o in cima) alla pagina, il menu sotto non deve muoversi */
+        doc.addEventListener(
+          "wheel",
+          (e) => {
+            const el = doc.scrollingElement,
+              max = el.scrollHeight - el.clientHeight;
+            if ((e.deltaY > 0 && el.scrollTop >= max - 1) || (e.deltaY < 0 && el.scrollTop <= 0)) e.preventDefault();
+          },
+          { passive: false },
+        );
+      });
+      const fit = () => document.documentElement.style.setProperty("--zoom", document.querySelector(".preview").offsetWidth / 960);
+      addEventListener("resize", fit);
+      fit();
 
       /* l'anteprima compare solo quando l'indice arriva al centro */
       const preview = document.querySelector(".preview");
@@ -795,6 +863,7 @@ permalink: /
         const show = first < mid + 40 && last > mid - 40;
         if (show !== previewShown) {
           previewShown = show;
+          preview.classList.toggle("on", show);
           gsap.to(preview, { opacity: show ? 1 : 0, duration: 0.4 });
         }
         if (show) setActive(best);
@@ -812,6 +881,9 @@ permalink: /
         qx(e.clientX);
         qy(e.clientY);
       });
+      /* dentro il riquadro il puntino non riceve il mouse: lo si nasconde */
+      preview.addEventListener("pointerenter", () => gsap.to(cur, { opacity: 0, duration: 0.2 }));
+      preview.addEventListener("pointerleave", () => gsap.to(cur, { opacity: 1, duration: 0.2 }));
       list.addEventListener("pointerenter", () => gsap.to(cur, { scale: 3, duration: 0.3 }));
       list.addEventListener("pointerleave", () => gsap.to(cur, { scale: 1, duration: 0.3 }));
 

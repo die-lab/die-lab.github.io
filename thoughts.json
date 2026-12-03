@@ -1,0 +1,6 @@
+---
+layout: null
+permalink: /thoughts.json
+sitemap: false
+---
+{{ site.data.thoughts | jsonify }}

@@ -400,6 +400,126 @@ permalink: /
         mix-blend-mode: difference;
       }
 
+      /* ===== Pileup di read: pensieri, triestino e articoli del momento =====
+         Le read grigie portano i pensieri (da _data/thoughts.yml, servito come
+         /thoughts.json) o, se non ce ne sono, frasi in triestino. Le read
+         arancioni nel picco portano gli articoli più recenti da Europe PMC. */
+      .reads {
+        position: relative;
+        z-index: 2;
+        padding: 72px 24px 24px;
+        background: linear-gradient(180deg, rgba(15, 20, 18, 0) 0%, rgba(15, 20, 18, 0.82) 18%, rgba(15, 20, 18, 0.82) 82%, rgba(15, 20, 18, 0) 100%);
+      }
+      .reads-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 16px;
+        flex-wrap: wrap;
+        max-width: 1240px;
+        margin: 0 auto 18px;
+      }
+      .reads-head h2 {
+        font: 800 clamp(28px, 4vw, 52px) / 1 Inter;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+      .reads-head .k {
+        display: block;
+        margin-bottom: 10px;
+        font:
+          700 11px "Space Mono",
+          monospace;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      .reads-head .legend {
+        font:
+          400 12px "Space Mono",
+          monospace;
+        color: var(--muted);
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .reads-head .legend i {
+        display: inline-block;
+        width: 18px;
+        height: 6px;
+        margin-right: 6px;
+        vertical-align: middle;
+        background: var(--fg);
+        opacity: 0.5;
+      }
+      .reads-head .legend i.hot {
+        background: var(--accent);
+        opacity: 1;
+      }
+      .reads-box {
+        position: relative;
+        height: min(62vh, 520px);
+        min-height: 320px;
+        cursor: crosshair;
+        touch-action: pan-y;
+      }
+      .reads-box canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .tip {
+        position: absolute;
+        z-index: 3;
+        max-width: min(360px, calc(100% - 16px));
+        padding: 14px 16px;
+        background: #161c19;
+        border: 1px solid #2c3531;
+        color: var(--fg);
+        font-size: 15px;
+        line-height: 1.45;
+        pointer-events: auto;
+        opacity: 0;
+        transform: translateY(6px);
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+        visibility: hidden;
+      }
+      .tip.on {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+      }
+      .tip small {
+        display: block;
+        margin-bottom: 6px;
+        font:
+          700 10px "Space Mono",
+          monospace;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .tip .by {
+        display: block;
+        margin-top: 6px;
+        font:
+          400 11px "Space Mono",
+          monospace;
+        color: var(--muted);
+      }
+      .tip a {
+        display: inline-block;
+        margin-top: 10px;
+        font:
+          700 11px "Space Mono",
+          monospace;
+        color: var(--accent);
+        text-transform: uppercase;
+      }
+
       /* ===== Indice ===== */
       .list {
         position: relative;
@@ -596,6 +716,22 @@ permalink: /
       </p>
       <div class="scroll-hint">↓ Scroll to explore</div>
       <div class="hint">Click the picture</div>
+    </section>
+
+    <section class="reads" id="reads" aria-label="Reads of the day">
+      <div class="reads-head">
+        <div>
+          <span class="k">Reads of the day</span>
+          <h2>Thoughts, mapped</h2>
+        </div>
+        <div class="legend">
+          <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span>
+        </div>
+      </div>
+      <div class="reads-box" id="readsBox">
+        <canvas id="readsCv" aria-hidden="true"></canvas>
+        <div class="tip" id="readTip" role="status"></div>
+      </div>
     </section>
 
     <div class="preview">
@@ -973,7 +1109,8 @@ permalink: /
             row.addEventListener("mouseenter", () => {
               if (performance.now() - lastScroll > 250) setActive(i);
             });
-            row.addEventListener("click", () => openSection(it.url));
+            /* nessuna pagina dedicata: il click (o il tocco sul telefono) mostra solo l'anteprima */
+            row.addEventListener("click", () => (phone.matches ? focusSection(it.url) : setActive(i)));
             row.addEventListener("keydown", (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -999,7 +1136,7 @@ permalink: /
         tick();
       }
 
-      /* anteprima viva: scorrendo sul riquadro scorre la pagina, cliccando la si apre */
+      /* anteprima viva: scorrendo sul riquadro scorre la pagina (solo anteprima, nessuna pagina dedicata) */
       const frame = document.getElementById("previewFrame"),
         phone = matchMedia("(max-width: 700px)");
       let pageUrl = "",
@@ -1017,8 +1154,9 @@ permalink: /
         frame.classList.add("ready");
         doc.addEventListener("click", (e) => {
           e.preventDefault();
+          /* niente pagine dedicate: solo i link esterni si aprono, in una nuova scheda */
           const link = e.target.closest("a[href]");
-          openSection(link ? link.href : pageUrl);
+          if (link && new URL(link.href).origin !== location.origin) window.open(link.href, "_blank", "noopener");
         });
         /* arrivati in fondo (o in cima) alla pagina, il menu sotto non deve muoversi */
         doc.addEventListener(
@@ -1410,12 +1548,220 @@ permalink: /
         e.preventDefault();
         openSection(a.href);
       });
+      /* Publications / CV in alto: niente pagina dedicata, porta alla voce del menu e ne mostra l'anteprima */
+      function focusSection(path) {
+        const i = items.findIndex((it) => it.url === path || it.url.startsWith(path));
+        if (i < 0) return;
+        /* porta la riga sulla stessa linea che usa lo scroll del menu (più in basso sul telefono) */
+        const b = rows[i].getBoundingClientRect(),
+          mid = innerHeight * (phone.matches ? 0.8 : 0.5);
+        scrollTo({ top: scrollY + b.top + b.height / 2 - mid, behavior: reduce ? "auto" : "smooth" });
+        setActive(i);
+      }
       document.querySelectorAll('header a[href="/papers/"], header a[href="/curriculum/"]').forEach((a) =>
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          openSection(a.href);
+          focusSection(a.getAttribute("href"));
         })
       );
+
+      /* =====================================================
+         12) PILEUP DI READ
+         ===================================================== */
+      (function reads() {
+        const box = document.getElementById("readsBox"),
+          cv = document.getElementById("readsCv"),
+          x = cv.getContext("2d"),
+          tip = document.getElementById("readTip");
+        /* frasi in triestino per quando non ci sono pensieri */
+        const TRIESTINO = [
+          "No se pol.",
+          "Ocio che riva la bora!",
+          "Andemo in barca, che el mar xe bel e la testa xe più legera.",
+          "Pian pian se va lontan.",
+          "Un nero in bicer e po' se lavora.",
+          "Cossa te disi, i smithRNA i xe dapertuto?",
+          "Mi go sempre ragion, anche quando no go ragion.",
+          "Xe bora: le idee le svola via, ma quele bone le torna.",
+          "Ancora una pipeline? Ma va là!",
+          "In Carso se pensa mejo.",
+          "Sto genoma xe più complicà de un'osmiza de domenica.",
+          "Se no xe oggi, sarà doman.",
+        ];
+        let thoughts = [],
+          papers = [];
+        fetch("/thoughts.json")
+          .then((r) => (r.ok ? r.json() : []))
+          .then((d) => (thoughts = Array.isArray(d) ? d.filter((t) => t && t.text) : []))
+          .catch(() => {});
+        /* articoli recenti e più citati su questi temi, da Europe PMC (in cache per 6 ore) */
+        (async () => {
+          const KEY = "dl-papers-v1";
+          try {
+            const c = JSON.parse(sessionStorage.getItem(KEY) || "null");
+            if (c && Date.now() - c.t < 6 * 3600e3) return (papers = c.p);
+          } catch (e) {}
+          const day = (d) => d.toISOString().slice(0, 10),
+            to = new Date(),
+            from = new Date(Date.now() - 120 * 864e5);
+          const q = `(TITLE_ABS:"small RNA" OR TITLE_ABS:smithRNA OR TITLE_ABS:"mitochondrial genome" OR TITLE_ABS:Wolbachia OR TITLE_ABS:"mitonuclear") AND FIRST_PDATE:[${day(from)} TO ${day(to)}]`;
+          try {
+            const r = await fetch(
+              "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=lite&pageSize=25&sort=CITED%20desc&query=" +
+                encodeURIComponent(q)
+            );
+            const d = await r.json();
+            papers = (d.resultList?.result || [])
+              .filter((p) => p.title)
+              .slice(0, 14)
+              .map((p) => ({
+                title: p.title.replace(/<[^>]+>/g, ""),
+                by: p.authorString || "",
+                where: p.journalTitle || p.bookOrReportDetails?.publisher || (p.source === "PPR" ? "Preprint" : ""),
+                date: p.firstPublicationDate || "",
+                url: p.doi ? "https://doi.org/" + p.doi : `https://europepmc.org/article/${p.source}/${p.id}`,
+              }));
+            try {
+              sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), p: papers }));
+            } catch (e) {}
+          } catch (e) {}
+        })();
+
+        let W = 0,
+          H = 0,
+          rd = [],
+          hover = null,
+          shown = null,
+          on = false,
+          t = 0,
+          last = 0,
+          lastPick = -1;
+        function layout() {
+          const d = Math.min(devicePixelRatio || 1, 2);
+          W = box.clientWidth;
+          H = box.clientHeight;
+          cv.width = W * d;
+          cv.height = H * d;
+          x.setTransform(d, 0, 0, d, 0, 0);
+          const rows = Math.max(12, Math.min(24, Math.floor(H / 20))),
+            peak = W * (W > 700 ? 0.66 : 0.6),
+            span = Math.max(60, W * 0.06);
+          let s = 11;
+          const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+          rd = [];
+          for (let row = 0; row < rows; row++) {
+            let X = -r() * 80;
+            while (X < W + 80) {
+              const nearPeak = Math.abs(X - peak) < span && row < rows - 2;
+              const len = nearPeak ? 46 + r() * 10 : 26 + r() * 60;
+              if (nearPeak || r() > 0.4) rd.push({ x: X, row, len, hot: nearPeak });
+              X += len + (nearPeak ? 3 : 12 + r() * 46);
+            }
+          }
+          rd.rows = rows;
+          draw();
+        }
+        const rowH = () => H / (rd.rows + 1);
+        function posOf(r) {
+          const X = ((((r.x + (r.hot ? 0 : t * 14)) % (W + 160)) + W + 160) % (W + 160)) - 80;
+          return { X, Y: rowH() * (r.row + 0.6) };
+        }
+        function draw() {
+          x.clearRect(0, 0, W, H);
+          const h = Math.max(4, rowH() * 0.5);
+          /* profilo di copertura in basso */
+          for (const r of rd) {
+            const { X, Y } = posOf(r),
+              sel = r === hover || r === shown;
+            x.fillStyle = r.hot ? "#ff7a45" : "#ece8dc";
+            x.globalAlpha = sel ? 1 : r.hot ? 0.75 : 0.22;
+            x.fillRect(X, Y, r.len, h);
+          }
+          x.globalAlpha = 1;
+        }
+        function hit(px, py) {
+          const h = Math.max(4, rowH() * 0.5);
+          for (let i = rd.length - 1; i >= 0; i--) {
+            const r = rd[i],
+              { X, Y } = posOf(r);
+            if (px >= X - 2 && px <= X + r.len + 2 && py >= Y - 4 && py <= Y + h + 4) return r;
+          }
+          return null;
+        }
+        const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+        function pick(r) {
+          if (r.hot && papers.length) {
+            const p = papers[(Math.random() * papers.length) | 0];
+            return `<small>Fresh paper${p.where ? " · " + esc(p.where) : ""}${p.date ? " · " + esc(p.date) : ""}</small>${esc(p.title)}<span class="by">${esc(
+              p.by.length > 90 ? p.by.slice(0, 90) + "…" : p.by
+            )}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">Read it →</a>`;
+          }
+          const pool = thoughts.length ? thoughts : TRIESTINO.map((text) => ({ text, lang: "triestino" }));
+          let k = (Math.random() * pool.length) | 0;
+          if (pool.length > 1 && k === lastPick) k = (k + 1) % pool.length;
+          lastPick = k;
+          const it = pool[k];
+          return `<small>${it.lang ? "In triestino" : "Thought" + (it.date ? " · " + esc(it.date) : "")}</small>${esc(it.text)}`;
+        }
+        function show(r, px, py) {
+          if (r === shown) return;
+          shown = r;
+          if (!r) {
+            tip.classList.remove("on");
+            return;
+          }
+          tip.innerHTML = pick(r);
+          tip.classList.add("on");
+          const tw = tip.offsetWidth,
+            th = tip.offsetHeight;
+          let lx = Math.min(Math.max(8, px + 16), W - tw - 8),
+            ly = py - th - 14;
+          if (ly < 8) ly = py + 22;
+          tip.style.left = lx + "px";
+          tip.style.top = ly + "px";
+          tick();
+          draw();
+        }
+        let hideTimer = 0;
+        box.addEventListener("pointermove", (e) => {
+          if (e.target === tip || tip.contains(e.target)) return clearTimeout(hideTimer);
+          const b = box.getBoundingClientRect(),
+            px = e.clientX - b.left,
+            py = e.clientY - b.top;
+          hover = hit(px, py);
+          clearTimeout(hideTimer);
+          if (hover) show(hover, px, py);
+          else hideTimer = setTimeout(() => show(null), 900);
+          draw();
+        });
+        box.addEventListener("pointerleave", () => {
+          hover = null;
+          hideTimer = setTimeout(() => show(null), 400);
+          draw();
+        });
+        /* telefono: un tocco su una read apre il suo testo, un tocco fuori lo chiude */
+        box.addEventListener("click", (e) => {
+          if (tip.contains(e.target)) return;
+          const b = box.getBoundingClientRect(),
+            px = e.clientX - b.left,
+            py = e.clientY - b.top,
+            r = hit(px, py);
+          shown = null;
+          show(r, px, py);
+        });
+        new ResizeObserver(layout).observe(box);
+        new IntersectionObserver(([en]) => {
+          on = en.isIntersecting;
+          if (on) requestAnimationFrame(loop);
+        }).observe(box);
+        function loop(now) {
+          if (!on) return;
+          if (!reduce) t += Math.min(50, now - last || 16) / 1000;
+          last = now;
+          draw();
+          requestAnimationFrame(loop);
+        }
+      })();
 
       build();
       /* link diretto a una sezione, es. /#research-smithrnas */
@@ -1424,7 +1770,7 @@ permalink: /
           path = sections().find((u) => slugOf(u) === h);
         if (path) {
           history.replaceState(null, "", location.pathname);
-          openSection(path);
+          focusSection(path);
         }
       }
     </script>

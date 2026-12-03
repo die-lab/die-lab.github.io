@@ -339,8 +339,12 @@ permalink: /
           padding-top: 10px;
           padding-bottom: 10px;
         }
-        header nav a.opt {
+        header nav a.opt,
+        header .sfx {
           display: none;
+        }
+        header > span {
+          white-space: nowrap;
         }
         .group,
         .row {
@@ -393,7 +397,8 @@ permalink: /
       <nav>
         <a class="opt" href="/papers/">Publications</a>
         <a class="opt" href="/curriculum/">CV</a>
-        <a href="/classic/">Classic site</a>
+        <a href="/classic/">Classic<span class="sfx"> site</span></a>
+        <a href="/extended/">Extended<span class="sfx"> site</span></a>
         <button id="sound" aria-pressed="false">Sound: off</button>
       </nav>
     </header>

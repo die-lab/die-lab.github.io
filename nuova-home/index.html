@@ -22,7 +22,8 @@ permalink: /
         --fg: #ece8dc;
         --muted: #6f756f;
         --accent: #ff7a45;
-        --pw: min(42vw, 660px);
+        --rail: 130px;
+        --names: clamp(240px, 27vw, 470px);
       }
       * {
         box-sizing: border-box;
@@ -166,11 +167,10 @@ permalink: /
       /* ===== Anteprima centrale ===== */
       .preview {
         position: fixed;
-        left: 50%;
-        top: 50%;
-        width: var(--pw);
-        aspect-ratio: 4/3;
-        transform: translate(-50%, -50%);
+        left: calc(var(--rail) + 24px);
+        right: calc(var(--names) + 24px);
+        top: 64px;
+        bottom: 24px;
         overflow: hidden;
         z-index: 1;
         pointer-events: none;
@@ -187,11 +187,8 @@ permalink: /
         position: absolute;
         top: 0;
         left: 0;
-        width: 960px;
-        height: 720px;
         border: 0;
         transform-origin: 0 0;
-        transform: scale(var(--zoom, 0.6));
         background: var(--bg);
         opacity: 0;
         transition: opacity 0.25s;
@@ -231,7 +228,7 @@ permalink: /
       }
       .group {
         display: grid;
-        grid-template-columns: 1fr var(--pw) 1fr;
+        grid-template-columns: var(--rail) 1fr var(--names);
         height: 46px;
         align-items: end;
         font:
@@ -248,7 +245,7 @@ permalink: /
       }
       .row {
         display: grid;
-        grid-template-columns: 1fr var(--pw) 1fr;
+        grid-template-columns: var(--rail) 1fr var(--names);
         align-items: center;
         height: 60px;
         cursor: pointer;
@@ -335,8 +332,12 @@ permalink: /
       }
 
       @media (max-width: 700px) {
-        :root {
-          --pw: 64vw;
+        header {
+          background: var(--bg);
+          mix-blend-mode: normal;
+          height: 52px;
+          padding-top: 10px;
+          padding-bottom: 10px;
         }
         header nav a.opt {
           display: none;
@@ -367,15 +368,20 @@ permalink: /
         .row.active .name {
           transform: scale(1.12);
         }
-        .preview.on {
-          z-index: 1;
-          pointer-events: none;
-        }
+        /* il riquadro sta in alto, i nomi scorrono sotto */
         .preview {
-          filter: brightness(0.45);
+          left: 10px;
+          right: 10px;
+          top: 52px;
+          bottom: auto;
+          height: 58vh;
+          height: 58svh;
         }
-        .preview .cap,
-        .preview iframe {
+        .list {
+          padding-top: calc(80svh - 30px);
+          padding-bottom: calc(20svh - 30px);
+        }
+        .preview .cap {
           display: none;
         }
       }
@@ -806,11 +812,10 @@ permalink: /
 
       /* anteprima viva: scorrendo sul riquadro scorre la pagina, cliccando la si apre */
       const frame = document.getElementById("previewFrame"),
-        wide = matchMedia("(min-width: 701px)");
+        phone = matchMedia("(max-width: 700px)");
       let pageUrl = "",
         pageTimer = 0;
       function showPage(url) {
-        if (!wide.matches) return;
         pageUrl = url;
         frame.classList.remove("ready");
         clearTimeout(pageTimer);
@@ -836,10 +841,25 @@ permalink: /
           },
           { passive: false },
         );
+        doc.addEventListener(
+          "touchmove",
+          (e) => {
+            const el = doc.scrollingElement;
+            if (el.scrollHeight <= el.clientHeight + 1) e.preventDefault();
+          },
+          { passive: false },
+        );
       });
-      const fit = () => document.documentElement.style.setProperty("--zoom", document.querySelector(".preview").offsetWidth / 960);
-      addEventListener("resize", fit);
-      fit();
+      /* computer: pagina larga almeno 960px, rimpicciolita se serve. Telefono: pagina in formato telefono */
+      function fit() {
+        const box = document.querySelector(".preview"),
+          w = box.clientWidth,
+          zoom = phone.matches ? 1 : Math.min(1, w / 960);
+        frame.style.width = w / zoom + "px";
+        frame.style.height = box.clientHeight / zoom + "px";
+        frame.style.transform = `scale(${zoom})`;
+      }
+      new ResizeObserver(fit).observe(document.querySelector(".preview"));
 
       /* l'anteprima compare solo quando l'indice arriva al centro */
       const preview = document.querySelector(".preview");
@@ -847,7 +867,7 @@ permalink: /
       function onScroll() {
         if (!rows.length) return;
         lastScroll = performance.now();
-        const mid = innerHeight / 2;
+        const mid = innerHeight * (phone.matches ? 0.8 : 0.5);
         let best = 0,
           bd = 1e9;
         rows.forEach((r, k) => {

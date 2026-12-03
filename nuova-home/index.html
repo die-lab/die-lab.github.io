@@ -2,7 +2,6 @@
 layout: null
 permalink: /
 ---
-
 <!doctype html>
 <html lang="en">
   <head>
@@ -16,7 +15,6 @@ permalink: /
       rel="stylesheet"
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <style>
       /* ===== Home page. La versione classica è in /classic/ ===== */
       :root {
@@ -106,50 +104,6 @@ permalink: /
       .intro h1 span {
         display: inline-block;
       }
-      .intro h1 {
-        text-transform: none;
-      }
-      /* ===== Ritratto in lettere (assets/img/hero-letters.json) =====
-         Un canvas fisso dietro tutta la pagina: lettere A C G U la cui luminosità
-         ricalca la foto. Passando il mouse la zona sotto si schiarisce, al click
-         tutto il suo gruppo di colore si colora per 10 secondi; scorrendo, il
-         ritratto si attenua e resta come sfondo del sito. */
-      #bases {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        pointer-events: none;
-      }
-      .intro {
-        cursor: crosshair;
-      }
-      .intro::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: linear-gradient(90deg, rgba(15, 20, 18, 0.8) 0%, rgba(15, 20, 18, 0.5) 32%, rgba(15, 20, 18, 0) 58%);
-      }
-      .intro > *:not(.scroll-hint):not(.hint) {
-        position: relative;
-      }
-      .intro > * {
-        z-index: 1;
-        pointer-events: none;
-      }
-      .intro .hint {
-        position: absolute;
-        right: 24px;
-        bottom: 24px;
-        font:
-          400 11px "Space Mono",
-          monospace;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-      }
       .intro p {
         max-width: 560px;
         margin-top: 28px;
@@ -191,6 +145,20 @@ permalink: /
         font-weight: 700 !important;
       }
 
+      .portrait {
+        margin-top: 28px;
+        width: min(220px, 60vw);
+        font:
+          400 11px "Space Mono",
+          monospace;
+        color: var(--muted);
+      }
+      .portrait img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-bottom: 8px;
+      }
       .intro {
         padding-top: 80px;
         padding-bottom: 72px;
@@ -371,8 +339,12 @@ permalink: /
           padding-top: 10px;
           padding-bottom: 10px;
         }
-        header nav a.opt {
+        header nav a.opt,
+        header .sfx {
           display: none;
+        }
+        header > span {
+          white-space: nowrap;
         }
         .group,
         .row {
@@ -425,36 +397,38 @@ permalink: /
       <nav>
         <a class="opt" href="/papers/">Publications</a>
         <a class="opt" href="/curriculum/">CV</a>
-        <a href="/classic/">Classic site</a>
+        <a href="/classic/">Classic<span class="sfx"> site</span></a>
+        <a href="/extended/">Extended<span class="sfx"> site</span></a>
         <button id="sound" aria-pressed="false">Sound: off</button>
       </nav>
     </header>
 
-    <canvas id="bases" aria-hidden="true"></canvas>
     <section class="intro">
-      <h1 id="name">die-lab</h1>
+      <h1 id="name">Diego Carli</h1>
       <p>
         I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the
         <em>smithRNAs</em>.
       </p>
       <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div>
       <p>
-        I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex
-        determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>.
+        I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of
+        mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>.
       </p>
+      <figure class="portrait">
+        <img src="/assets/img/prof_pic.jpg" alt="Diego Carli" />
+        <figcaption>Me enjoying life before academia.</figcaption>
+      </figure>
       <div class="scroll-hint">↓ Scroll to explore</div>
-      <div class="hint">Click the picture</div>
     </section>
 
-    <div class="preview">
-      <img id="previewImg" alt="" /><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe>
-    </div>
+    <div class="preview"><img id="previewImg" alt="" /><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe></div>
     <main class="list" id="list"></main>
 
     <footer>
       <a href="https://github.com/die-lab">github.com/die-lab</a>
       <a href="https://orcid.org/0009-0003-3007-3737">ORCID</a>
     </footer>
+
 
     <div class="cursor" id="cursor"></div>
 
@@ -870,7 +844,7 @@ permalink: /
               max = el.scrollHeight - el.clientHeight;
             if ((e.deltaY > 0 && el.scrollTop >= max - 1) || (e.deltaY < 0 && el.scrollTop <= 0)) e.preventDefault();
           },
-          { passive: false }
+          { passive: false },
         );
         doc.addEventListener(
           "touchmove",
@@ -924,179 +898,7 @@ permalink: /
       /* =====================================================
          7) INTRO + CURSORE
          ===================================================== */
-      if (!reduce) scramble(document.getElementById("name"), "die-lab", 1200);
-
-      let paintAll = () => {};
-      /* ritratto in lettere: vedi il commento nel CSS (#bases) */
-      (async function letters() {
-        const cv = document.getElementById("bases"),
-          x = cv.getContext("2d"),
-          intro = document.querySelector(".intro");
-        let D;
-        try {
-          const r = await fetch("/assets/img/hero-letters.json");
-          if (!r.ok) return;
-          D = await r.json();
-        } catch (e) {
-          return;
-        }
-        const ABC = "ACGU",
-          CW = 11,
-          CH = 14,
-          FG = "#ece8dc",
-          ACC = "#ff7a45",
-          R = 80,
-          LIT = 10,
-          FADE_OUT = 1.5;
-        let W = 0,
-          H = 0,
-          cells = [],
-          mx = -1e4,
-          my = -1e4,
-          hoverG = -1,
-          fade = 1,
-          lastMove = 0,
-          running = false;
-        const lit = {};
-        /* i colori della foto, schiariti quanto basta per leggersi sul fondo scuro */
-        const COLORS = D.colors.map((hex) => {
-          const n = parseInt(hex.slice(1), 16),
-            r = (n >> 16) / 255,
-            g = ((n >> 8) & 255) / 255,
-            b = (n & 255) / 255;
-          const mx = Math.max(r, g, b),
-            mn = Math.min(r, g, b);
-          let h = 0,
-            s = 0,
-            l = (mx + mn) / 2;
-          if (mx !== mn) {
-            const d = mx - mn;
-            s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
-            h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-          }
-          return `hsl(${h * 60} ${Math.max(s, 0.45) * 100}% ${Math.min(Math.max(l, 0.58), 0.78) * 100}%)`;
-        });
-        /* punto dello schermo -> [luminosità, gruppo]. La foto copre lo schermo, specchiata, con il viso a destra */
-        function sample(cx, cy) {
-          const s = Math.max(W / D.w, H / D.h),
-            iw = D.w * s,
-            ih = D.h * s;
-          const ox = Math.min(0, Math.max(W - iw, W * 0.5 - iw * 0.72)),
-            oy = (H - ih) / 2;
-          const u = D.w - 1 - Math.floor((cx - ox) / s),
-            v = Math.floor((cy - oy) / s);
-          if (u < 0 || v < 0 || u >= D.w || v >= D.h) return [0, -1];
-          const k = v * D.w + u;
-          return [+D.lum[k], +D.grp[k]];
-        }
-        function resize() {
-          const d = Math.min(devicePixelRatio || 1, 2);
-          W = innerWidth;
-          H = innerHeight;
-          cv.width = W * d;
-          cv.height = H * d;
-          x.setTransform(d, 0, 0, d, 0, 0);
-          cells = [];
-          for (let y = 4; y < H; y += CH)
-            for (let X = 4; X < W; X += CW) {
-              const [l, g] = sample(X + CW / 2, y + CH / 2);
-              cells.push({ x: X, y, g, l, a: 0.04 + (l / 9) ** 1.4 * 0.62, ch: ABC[(Math.random() * 4) | 0] });
-            }
-          kick();
-        }
-        function onScroll() {
-          const k = Math.min(1, scrollY / (intro.offsetHeight * 0.75));
-          const f = 1 - 0.8 * k;
-          if (Math.abs(f - fade) > 0.004) {
-            fade = f;
-            kick();
-          }
-        }
-        function render(now) {
-          x.clearRect(0, 0, W, H);
-          x.font = '400 11px "Space Mono", monospace';
-          x.textBaseline = "top";
-          const la = {};
-          for (const g in lit) {
-            const t = (now - lit[g].t) / 1000;
-            const v = t < 0.4 ? t / 0.4 : t < lit[g].d ? 1 : 1 - (t - lit[g].d) / FADE_OUT;
-            if (v <= 0) delete lit[g];
-            else la[g] = v;
-          }
-          const glow = 0.45 + 0.55 * fade,
-            R2 = R * R;
-          let style = "";
-          for (const c of cells) {
-            let a = c.a * fade,
-              col = FG;
-            if (c.g === hoverG) a = Math.min(1, Math.max(a, 0.3) + 0.12);
-            const v = la[c.g];
-            if (v) {
-              col = COLORS[c.g];
-              a = a + (Math.max(0.85, c.a + 0.4) - a) * v;
-            }
-            const dx = c.x - mx,
-              dy = c.y - my,
-              d2 = dx * dx + dy * dy;
-            if (d2 < R2) {
-              const n = 1 - d2 / R2;
-              if (n * glow > a) {
-                a = n * glow;
-                if (!v) col = ACC;
-              }
-              if (!reduce && Math.random() < 0.08 * n) c.ch = ABC[(Math.random() * 4) | 0];
-            }
-            if (a < 0.03) continue;
-            if (col !== style) x.fillStyle = style = col;
-            x.globalAlpha = a;
-            x.fillText(c.ch, c.x, c.y);
-          }
-          x.globalAlpha = 1;
-          return Object.keys(la).length > 0;
-        }
-        /* disegna solo quando qualcosa si muove, poi si ferma */
-        function kick() {
-          if (running) return;
-          running = true;
-          requestAnimationFrame(function loop(now) {
-            const busy = render(now);
-            if (busy || now - lastMove < 700) requestAnimationFrame(loop);
-            else running = false;
-          });
-        }
-        addEventListener("pointermove", (e) => {
-          mx = e.clientX;
-          my = e.clientY;
-          const inIntro = intro.getBoundingClientRect().bottom > my && fade > 0.5;
-          hoverG = inIntro ? sample(mx, my)[1] : -1;
-          lastMove = performance.now();
-          kick();
-        });
-        document.addEventListener("pointerleave", () => {
-          mx = my = -1e4;
-          hoverG = -1;
-          kick();
-        });
-        intro.addEventListener("click", (e) => {
-          const g = sample(e.clientX, e.clientY)[1];
-          if (g < 0) return;
-          lit[g] = { t: performance.now(), d: LIT };
-          tick();
-          kick();
-        });
-        intro.addEventListener("pointerenter", () => gsap.to(cur, { scale: 2, duration: 0.3 }));
-        intro.addEventListener("pointerleave", () => gsap.to(cur, { scale: 1, duration: 0.3 }));
-        /* easter egg: colora tutto il ritratto per qualche secondo */
-        paintAll = (secs) => {
-          D.colors.forEach((c, g) => (lit[g] = { t: performance.now(), d: secs }));
-          kick();
-        };
-        addEventListener("resize", resize);
-        addEventListener("scroll", onScroll, { passive: true });
-        document.fonts?.ready.then(kick);
-        resize();
-        onScroll();
-      })();
+      if (!reduce) scramble(document.getElementById("name"), "DIEGO CARLI", 1200);
       const cur = document.getElementById("cursor");
       const qx = gsap.quickTo(cur, "x", { duration: 0.35, ease: "power3" }),
         qy = gsap.quickTo(cur, "y", { duration: 0.35, ease: "power3" });
@@ -1109,51 +911,6 @@ permalink: /
       preview.addEventListener("pointerleave", () => gsap.to(cur, { opacity: 1, duration: 0.2 }));
       list.addEventListener("pointerenter", () => gsap.to(cur, { scale: 3, duration: 0.3 }));
       list.addEventListener("pointerleave", () => gsap.to(cur, { scale: 1, duration: 0.3 }));
-
-      /* =====================================================
-         8) INTRO CHE SI ANIMA CON LO SCROLL
-         Il titolo si rimpicciolisce e sale, i testi scivolano via.
-         ===================================================== */
-      if (window.ScrollTrigger && !reduce) {
-        gsap.registerPlugin(ScrollTrigger);
-        gsap
-          .timeline({ scrollTrigger: { trigger: ".intro", start: "top top", end: "bottom top", scrub: 0.6 } })
-          .to("#name", { scale: 0.35, yPercent: -120, opacity: 0, transformOrigin: "0% 0%", ease: "power1.in" }, 0)
-          .to(".intro p, .intro .meta", { y: -120, opacity: 0, stagger: 0.04, ease: "none" }, 0)
-          .to(".scroll-hint, .intro .hint", { opacity: 0, duration: 0.2 }, 0);
-      }
-
-      /* =====================================================
-         9) LINK E BOTTONI MAGNETICI
-         Si sporgono verso il cursore e tornano a posto con una molla.
-         ===================================================== */
-      if (matchMedia("(hover: hover)").matches && !reduce) {
-        document.querySelectorAll("header a, header button, .btn").forEach((el) => {
-          const mxTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3" }),
-            myTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3" });
-          el.addEventListener("pointermove", (e) => {
-            const r = el.getBoundingClientRect();
-            mxTo((e.clientX - r.left - r.width / 2) * 0.35);
-            myTo((e.clientY - r.top - r.height / 2) * 0.5);
-          });
-          el.addEventListener("pointerleave", () => gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.35)" }));
-        });
-      }
-
-      /* =====================================================
-         10) EASTER EGG: scrivi "smith" in qualsiasi punto della pagina
-         ===================================================== */
-      let typed = "";
-      addEventListener("keydown", (e) => {
-        if (e.key.length !== 1 || e.target.closest?.("input, textarea")) return;
-        typed = (typed + e.key.toLowerCase()).slice(-5);
-        if (typed !== "smith") return;
-        typed = "";
-        paintAll(5);
-        tick();
-        const nameEl = document.getElementById("name");
-        scramble(nameEl, "smithRNAs", 700).then(() => setTimeout(() => scramble(nameEl, "die-lab", 700), 3500));
-      });
 
       build();
     </script>

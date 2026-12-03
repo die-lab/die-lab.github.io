@@ -621,6 +621,20 @@
           padding-top: 10px;
           padding-bottom: 10px;
         }
+        header {
+          padding-left: 16px;
+          padding-right: 16px;
+          letter-spacing: 0.02em;
+          font-size: 10px;
+        }
+        header nav {
+          gap: 10px;
+          flex-wrap: nowrap;
+        }
+        #sound {
+          white-space: nowrap;
+          padding: 5px 8px;
+        }
         header nav a.opt,
         header .sfx {
           display: none;
@@ -671,7 +685,7 @@
           display: none;
         }
       }
-    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a href="/papers/">Publications</a> <a href="/curriculum/">CV</a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Click the picture</div> </section> <section class="reads" id="reads" aria-label="Reads of the day"> <div class="reads-head"> <div> <span class="k">Reads of the day</span> <h2>Thoughts, mapped</h2> </div> <div class="legend"> <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span> </div> </div> <div class="reads-box" id="readsBox"> <canvas id="readsCv" aria-hidden="true"></canvas> <div class="tip" id="readTip" role="status"></div> </div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
+    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a href="/papers/">Publications</a> <a href="/curriculum/">CV</a> <a href="/alternative/">Alt<span class="sfx">ernative</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Click the picture</div> </section> <section class="reads" id="reads" aria-label="Reads of the day"> <div class="reads-head"> <div> <span class="k">Reads of the day</span> <h2>Thoughts, mapped</h2> </div> <div class="legend"> <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span> </div> </div> <div class="reads-box" id="readsBox"> <canvas id="readsCv" aria-hidden="true"></canvas> <div class="tip" id="readTip" role="status"></div> </div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
       /* =====================================================
          1) CONTENUTI
          Voci scritte a mano; ogni voce apre una pagina in site/.

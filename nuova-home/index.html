@@ -640,6 +640,20 @@ permalink: /
           padding-top: 10px;
           padding-bottom: 10px;
         }
+        header {
+          padding-left: 16px;
+          padding-right: 16px;
+          letter-spacing: 0.02em;
+          font-size: 10px;
+        }
+        header nav {
+          gap: 10px;
+          flex-wrap: nowrap;
+        }
+        #sound {
+          white-space: nowrap;
+          padding: 5px 8px;
+        }
         header nav a.opt,
         header .sfx {
           display: none;
@@ -698,6 +712,7 @@ permalink: /
       <nav>
         <a href="/papers/">Publications</a>
         <a href="/curriculum/">CV</a>
+        <a href="/alternative/">Alt<span class="sfx">ernative</span></a>
         <button id="sound" aria-pressed="false">Sound: off</button>
       </nav>
     </header>

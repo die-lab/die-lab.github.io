@@ -20,4 +20,40 @@
       .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
       .btns a { border: 1px solid #ece8dc; border-radius: 99px; padding: 10px 18px; font: 700 12px "Space Mono", monospace; text-transform: uppercase; text-decoration: none; }
       .btns a:hover { background: #ece8dc; color: #0f1412; }
-    </style> </head> <body> <header> <a href="/">← Diego Carli</a> <nav><a href="/papers/">Publications</a><a href="/curriculum/">CV</a></nav> </header> <main> <div class="kicker">Software · early development</div> <h1>SmithHunter2</h1> <p><strong>Find the small RNAs produced by every genome in your sample</strong>: nuclear, mitochondrial, plastid, symbionts and contaminants.</p> <h2>What it does</h2> <ul> <li>Assigns each read to the genome it fits best, so mitochondrial reads are not lost to nuclear copies (NUMTs), and vice versa.</li> <li>Handles circular genomes: loci across the origin are found as one.</li> <li>Calls loci from read 5' ends, then quantifies, scores and annotates them.</li> <li>Includes a simulator with known truth, to test the pipeline before using real data.</li> </ul> <p><small>Python · GPL-3.0 · small RNA discovery works and is tested; target prediction works on simulated data. A rewrite of SmithHunter.</small></p> <div class="btns"> <a href="https://github.com/die-lab/SmithHunter2" rel="external nofollow noopener" target="_blank">Code on GitHub</a><a href="https://doi.org/10.1186/s12859-024-05909-0" rel="external nofollow noopener" target="_blank">SmithHunter paper</a> </div> </main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> </body> </html>
+      h1 .w { display: inline-block; white-space: nowrap; }
+      h1 .f1 { font-family: "Playfair Display", serif; font-style: italic; font-weight: 600; text-transform: none; }
+      h1 .f2 { font-family: "Space Mono", monospace; font-weight: 700; }
+    </style> </head> <body> <header> <a href="/">← Diego Carli</a> <nav><a href="/papers/">Publications</a><a href="/curriculum/">CV</a></nav> </header> <main> <div class="kicker">Software · early development</div> <h1>SmithHunter2</h1> <p><strong>Find the small RNAs produced by every genome in your sample</strong>: nuclear, mitochondrial, plastid, symbionts and contaminants.</p> <h2>What it does</h2> <ul> <li>Assigns each read to the genome it fits best, so mitochondrial reads are not lost to nuclear copies (NUMTs), and vice versa.</li> <li>Handles circular genomes: loci across the origin are found as one.</li> <li>Calls loci from read 5' ends, then quantifies, scores and annotates them.</li> <li>Includes a simulator with known truth, to test the pipeline before using real data.</li> </ul> <p><small>Python · GPL-3.0 · small RNA discovery works and is tested; target prediction works on simulated data. A rewrite of SmithHunter.</small></p> <div class="btns"> <a href="https://github.com/die-lab/SmithHunter2" rel="external nofollow noopener" target="_blank">Code on GitHub</a><a href="https://doi.org/10.1186/s12859-024-05909-0" rel="external nofollow noopener" target="_blank">SmithHunter paper</a> </div> </main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <script>
+      /* title scramble on opening, same effect as the home page */
+      (() => {
+        const el = document.querySelector("h1");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const text = el.textContent.trim(),
+          glyphs = "ACGUTNRYÖØ#*",
+          spans = [];
+        el.setAttribute("aria-label", text);
+        el.textContent = "";
+        text.split(" ").forEach((word, i) => {
+          if (i) el.append(" ");
+          const w = document.createElement("span");
+          w.className = "w";
+          for (const ch of word) {
+            const s = document.createElement("span");
+            s.dataset.ch = s.textContent = ch;
+            w.append(s);
+            spans.push(s);
+          }
+          el.append(w);
+        });
+        const start = performance.now();
+        (function frame(now) {
+          const t = (now - start) / 900;
+          spans.forEach((s, k) => {
+            const done = t >= (k / spans.length) * 0.6 + 0.4;
+            s.textContent = done ? s.dataset.ch : glyphs[(Math.random() * glyphs.length) | 0];
+            s.className = done ? "" : ["f1", "f2", ""][(Math.random() * 3) | 0];
+          });
+          if (t < 1) requestAnimationFrame(frame);
+        })(start);
+      })();
+    </script> </body> </html>

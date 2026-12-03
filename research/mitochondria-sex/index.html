@@ -20,4 +20,40 @@
       .btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
       .btns a { border: 1px solid #ece8dc; border-radius: 99px; padding: 10px 18px; font: 700 12px "Space Mono", monospace; text-transform: uppercase; text-decoration: none; }
       .btns a:hover { background: #ece8dc; color: #0f1412; }
-    </style> </head> <body> <header> <a href="/">← Diego Carli</a> <nav><a href="/papers/">Publications</a><a href="/curriculum/">CV</a></nav> </header> <main> <div class="kicker">Research line</div> <h1>Mitochondria &amp; sex</h1> <p>I study the role of mitochondria in <em class="hl">sex determination</em> in bivalves, through small RNA-seq and evolutionary genomics.</p> <h2>Work in this line</h2> <ul> <li> <strong>PhD, University of Bologna (2022–2026)</strong><br>Nuclear-mitochondrial cross-talk, including connections with sex development in bivalves.</li> <li> <strong>University of Montreal (April–July 2025)</strong><br>Visiting intern with Prof. Sophie Breton: <i>Mytilus edulis</i> germline cell culture to study mitochondrial small RNAs in sex determination.</li> </ul> <div class="btns"> <a href="/research/smithrnas/">smithRNAs</a><a href="/curriculum/">CV</a> </div> </main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> </body> </html>
+      h1 .w { display: inline-block; white-space: nowrap; }
+      h1 .f1 { font-family: "Playfair Display", serif; font-style: italic; font-weight: 600; text-transform: none; }
+      h1 .f2 { font-family: "Space Mono", monospace; font-weight: 700; }
+    </style> </head> <body> <header> <a href="/">← Diego Carli</a> <nav><a href="/papers/">Publications</a><a href="/curriculum/">CV</a></nav> </header> <main> <div class="kicker">Research line</div> <h1>Mitochondria &amp; sex</h1> <p>I study the role of mitochondria in <em class="hl">sex determination</em> in bivalves, through small RNA-seq and evolutionary genomics.</p> <h2>Work in this line</h2> <ul> <li> <strong>PhD, University of Bologna (2022–2026)</strong><br>Nuclear-mitochondrial cross-talk, including connections with sex development in bivalves.</li> <li> <strong>University of Montreal (April–July 2025)</strong><br>Visiting intern with Prof. Sophie Breton: <i>Mytilus edulis</i> germline cell culture to study mitochondrial small RNAs in sex determination.</li> </ul> <div class="btns"> <a href="/research/smithrnas/">smithRNAs</a><a href="/curriculum/">CV</a> </div> </main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <script>
+      /* title scramble on opening, same effect as the home page */
+      (() => {
+        const el = document.querySelector("h1");
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const text = el.textContent.trim(),
+          glyphs = "ACGUTNRYÖØ#*",
+          spans = [];
+        el.setAttribute("aria-label", text);
+        el.textContent = "";
+        text.split(" ").forEach((word, i) => {
+          if (i) el.append(" ");
+          const w = document.createElement("span");
+          w.className = "w";
+          for (const ch of word) {
+            const s = document.createElement("span");
+            s.dataset.ch = s.textContent = ch;
+            w.append(s);
+            spans.push(s);
+          }
+          el.append(w);
+        });
+        const start = performance.now();
+        (function frame(now) {
+          const t = (now - start) / 900;
+          spans.forEach((s, k) => {
+            const done = t >= (k / spans.length) * 0.6 + 0.4;
+            s.textContent = done ? s.dataset.ch : glyphs[(Math.random() * glyphs.length) | 0];
+            s.className = done ? "" : ["f1", "f2", ""][(Math.random() * 3) | 0];
+          });
+          if (t < 1) requestAnimationFrame(frame);
+        })(start);
+      })();
+    </script> </body> </html>

@@ -1,10 +1,14 @@
+---
+layout: null
+permalink: /
+---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <title>Diego Carli — evolutionary genomics (preview)</title>
+    <meta name="description" content="Diego Carli: evolutionary genomics and bioinformatics of mitochondrial small RNAs (smithRNAs)." />
+    <title>Diego Carli — evolutionary genomics</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@1,600&family=Space+Mono:wght@400;700&display=swap"
@@ -12,7 +16,7 @@
     />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <style>
-      /* ===== Prototipo della nuova home: NON sostituisce la home attuale ===== */
+      /* ===== Home page. La versione classica è in /classic/ ===== */
       :root {
         --bg: #0f1412;
         --fg: #ece8dc;
@@ -138,6 +142,25 @@
       .f2 {
         font-family: "Space Mono", monospace !important;
         font-weight: 700 !important;
+      }
+
+      .portrait {
+        margin-top: 28px;
+        width: min(220px, 60vw);
+        font:
+          400 11px "Space Mono",
+          monospace;
+        color: var(--muted);
+      }
+      .portrait img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-bottom: 8px;
+      }
+      .intro {
+        padding-top: 80px;
+        padding-bottom: 72px;
       }
 
       /* ===== Anteprima centrale ===== */
@@ -446,7 +469,7 @@
       <nav>
         <a class="opt" href="/publications/">Publications</a>
         <a class="opt" href="/cv/">CV</a>
-        <a href="/">Classic site</a>
+        <a href="/classic/">Classic site</a>
         <button id="sound" aria-pressed="false">Sound: off</button>
       </nav>
     </header>
@@ -458,6 +481,14 @@
         <em>smithRNAs</em>.
       </p>
       <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div>
+      <p>
+        I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of
+        mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>.
+      </p>
+      <figure class="portrait">
+        <img src="/assets/img/prof_pic.jpg" alt="Diego Carli" />
+        <figcaption>Me enjoying life before academia.</figcaption>
+      </figure>
       <div class="scroll-hint">↓ Scroll to explore</div>
     </section>
 
@@ -465,8 +496,8 @@
     <main class="list" id="list"></main>
 
     <footer>
-      <span>Prototype — the current homepage is unchanged.</span>
       <a href="https://github.com/die-lab">github.com/die-lab</a>
+      <a href="https://orcid.org/0009-0003-3007-3737">ORCID</a>
     </footer>
 
     <section class="stage" id="stage" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="title">
@@ -510,7 +541,7 @@
           pattern: "shell",
           c: ["#2b2118", "#e8c48a"],
           desc: "The role of mitochondria in sex determination in bivalves, studied through small RNA-seq and evolutionary genomics.",
-          url: "/",
+          url: "/classic/",
           go: "About",
         },
         {
@@ -519,7 +550,7 @@
           pattern: "rods",
           c: ["#1a1430", "#c0a3ff"],
           desc: "A possible bacterial origin of these regulatory elements in the endosymbiont Wolbachia.",
-          url: "/",
+          url: "/classic/",
           go: "About",
         },
       ];
@@ -557,6 +588,35 @@
           go: "DOI",
         },
       ];
+      const side = [
+        {
+          name: "Il Suggeritore",
+          kind: "Web app · Italian",
+          pattern: "paper",
+          c: ["#24121a", "#ff8fa3"],
+          desc: "An app for learning the lines of a theatre script: rehearse with your line hidden behind a curtain, jump quickly between scenes, read the whole script. It runs in the browser, installs on the phone and works offline.",
+          url: "https://die-lab.github.io/learning-psf/",
+          go: "Open app",
+        },
+        {
+          name: "X4 Send",
+          kind: "Android · Kotlin",
+          pattern: "pipeline",
+          c: ["#101626", "#8fb0ff"],
+          desc: "An Android app that sends books and documents over Wi-Fi to an Xteink X4 e-reader running the CrossPoint Reader firmware, converting formats on the phone.",
+          url: "https://github.com/die-lab/x4send",
+          go: "GitHub",
+        },
+        {
+          name: "Carniere",
+          kind: "Web app · Italian",
+          pattern: "shell",
+          c: ["#0c2024", "#5fd0c5"],
+          desc: "A web app for recreational fishing: pick a spot, see seabed depth and sea marks, get an activity estimate for the next 12 hours, and log your catches to refine the advice.",
+          url: "https://die-lab.github.io/carniere/",
+          go: "Open app",
+        },
+      ];
       const more = [
         {
           name: "Curriculum",
@@ -566,6 +626,33 @@
           desc: "Education, positions, publications and skills.",
           url: "/cv/",
           go: "CV",
+        },
+        {
+          name: "Experience",
+          kind: "Positions",
+          pattern: "timeline",
+          c: ["#191919", "#ffcf6b"],
+          desc: "Research fellow, DiSTAS, Università Cattolica del Sacro Cuore, Piacenza (2026 to present). Visiting intern at the University of Montreal, host Prof. Sophie Breton (April to July 2025).",
+          url: "/cv/",
+          go: "Full CV",
+        },
+        {
+          name: "Education",
+          kind: "Degrees",
+          pattern: "timeline",
+          c: ["#14181f", "#9fd0ff"],
+          desc: "PhD, University of Bologna (2022–2026). MSc in Biodiversity and Evolution, University of Bologna (2019–2022), 110/110 cum laude. BSc in Natural Science, University of Udine (2016–2019), 107/110.",
+          url: "/cv/",
+          go: "Full CV",
+        },
+        {
+          name: "Talks & funding",
+          kind: "Conferences",
+          pattern: "paper",
+          c: ["#1c1522", "#d9a8ff"],
+          desc: "Talks: EMBO workshop on mollusc genomics, Namur 2024; Evolmar 2023. Posters: SIBE 2022 and 2024, SMBE 2023, Evolution 2024, UZI-SIP 2024. Contributor to PRIN 2020 (PI M. Passamonti).",
+          url: "/cv/",
+          go: "Full CV",
         },
         {
           name: "Repositories",
@@ -846,6 +933,7 @@
           ["Research", research],
           ["Software", software],
           ["Papers", papers],
+          ["Side projects", side],
           ["More", more],
         ];
         let n = 0;
@@ -927,7 +1015,7 @@
       }
       addEventListener("scroll", onScroll, { passive: true });
 
-      fetch("data.json")
+      fetch("/nuova-home/data.json")
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then((d) => build(d.projects && d.projects.length ? d.projects : fallbackProjects))
         .catch(() => build(fallbackProjects));

@@ -1,7 +1,7 @@
 ---
 layout: about
 title: about
-permalink: /
+permalink: /classic/
 subtitle: Research fellow in evolutionary genomics · <a href='https://www.unicatt.it/'>Università Cattolica del Sacro Cuore</a>, Piacenza
 
 profile:

@@ -1,0 +1,677 @@
+---
+layout: null
+permalink: /alternative/
+sitemap: false
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Diego Carli: evolutionary genomics and bioinformatics of mitochondrial small RNAs (smithRNAs)." />
+    <title>die-lab — alternative</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      /* ===== Home alternativa: il menu è un genoma mitocondriale circolare che ruota =====
+         Ogni sezione del sito è un gene sul filamento esterno (colorato per tipo);
+         sul filamento interno ci sono geni "veri" solo decorativi. Passando sopra un
+         gene la rotazione rallenta; cliccandolo, la sua pagina compare nel riquadro
+         a sinistra. Si può anche trascinare il genoma per farlo girare. */
+      :root {
+        --bg: #0f1412;
+        --fg: #ece8dc;
+        --muted: #6f756f;
+        --line: #2c3531;
+        --accent: #ff7a45;
+        --side: min(44vw, calc(100vh - 140px));
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: Inter, system-ui, sans-serif;
+      }
+      body {
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      a {
+        color: inherit;
+      }
+      header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 24px;
+        z-index: 20;
+        font:
+          700 11px/1 "Space Mono",
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      header nav {
+        display: flex;
+        gap: 18px;
+      }
+      header a {
+        text-decoration: none;
+      }
+      header a:hover {
+        text-decoration: underline;
+      }
+
+      main {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4vw;
+        padding: 70px 24px 24px;
+      }
+
+      /* ===== Riquadro a sinistra: la pagina della sezione, rimpicciolita ===== */
+      .preview {
+        position: relative;
+        flex: none;
+        width: var(--side);
+        height: var(--side);
+        overflow: hidden;
+        background: #1b201d;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+      .preview iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        border: 0;
+        transform-origin: 0 0;
+        background: var(--bg);
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .preview iframe.ready {
+        opacity: 1;
+      }
+      .preview .cap {
+        position: absolute;
+        left: 10px;
+        bottom: 8px;
+        font:
+          400 10px "Space Mono",
+          monospace;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        mix-blend-mode: difference;
+        pointer-events: none;
+      }
+      .preview .wipe {
+        position: absolute;
+        inset: 0;
+        background: var(--c, var(--accent));
+        transform: scaleX(0);
+        transform-origin: left;
+        pointer-events: none;
+      }
+      .preview .wipe.go {
+        animation: wipe 0.6s cubic-bezier(0.7, 0, 0.3, 1);
+      }
+      @keyframes wipe {
+        0% {
+          transform: scaleX(0);
+          transform-origin: left;
+        }
+        50% {
+          transform: scaleX(1);
+          transform-origin: left;
+        }
+        51% {
+          transform: scaleX(1);
+          transform-origin: right;
+        }
+        100% {
+          transform: scaleX(0);
+          transform-origin: right;
+        }
+      }
+
+      /* ===== Il genoma ===== */
+      .genome {
+        position: relative;
+        flex: none;
+        width: min(48vw, calc(100vh - 100px));
+        aspect-ratio: 1;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: grab;
+      }
+      .genome.drag {
+        cursor: grabbing;
+      }
+      .genome svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        display: block;
+      }
+      .gene {
+        cursor: pointer;
+        outline: none;
+      }
+      .gene path {
+        opacity: 0.5;
+        transition:
+          opacity 0.25s,
+          transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .gene:hover path,
+      .gene:focus-visible path,
+      .gene.on path {
+        opacity: 1;
+      }
+      .gene.on path {
+        transform: scale(1.06);
+      }
+      .label text {
+        font:
+          700 20px "Space Mono",
+          monospace;
+        fill: var(--muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: fill 0.2s;
+      }
+      .label.hot text {
+        fill: var(--fg);
+      }
+      .label.on text {
+        fill: var(--c);
+      }
+      .label line {
+        stroke: var(--line);
+        stroke-width: 1.5;
+      }
+      .label.on line {
+        stroke: var(--c);
+      }
+      .filler path {
+        fill: #26302b;
+      }
+      .filler text,
+      .seq text,
+      .scale text {
+        font:
+          400 11px "Space Mono",
+          monospace;
+        fill: #7c847d;
+        letter-spacing: 0.08em;
+      }
+      .seq text {
+        font-size: 9px;
+        fill: #3b463f;
+        letter-spacing: 0.2em;
+      }
+      .trna {
+        stroke: #56605a;
+        stroke-width: 2;
+      }
+      .scale line {
+        stroke: #2a332e;
+      }
+      .center {
+        position: absolute;
+        inset: 30%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+        gap: 6px;
+      }
+      .center .kind {
+        font:
+          400 10px "Space Mono",
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+      }
+      .center .name {
+        font: 800 clamp(16px, 2.2vw, 30px) / 1 Inter;
+        letter-spacing: -0.02em;
+        color: var(--c, var(--fg));
+      }
+      .center .desc {
+        font-size: clamp(10px, 0.85vw, 13px);
+        line-height: 1.4;
+        color: #a9ada4;
+        max-width: 26ch;
+      }
+      .hint {
+        position: fixed;
+        right: 24px;
+        bottom: 18px;
+        font:
+          400 10px "Space Mono",
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      /* ===== Telefono: genoma sopra, riquadro sotto ===== */
+      @media (max-width: 700px) {
+        main {
+          flex-direction: column-reverse;
+          justify-content: flex-start;
+          gap: 18px;
+          padding: 64px 16px 40px;
+        }
+        .genome {
+          width: 100%;
+        }
+        .preview {
+          width: 100%;
+          height: 62vh;
+          height: 62svh;
+        }
+        .label text {
+          font-size: 30px;
+        }
+        .center .name {
+          font-size: 18px;
+        }
+        .center .desc {
+          display: none;
+        }
+        .hint {
+          position: static;
+          text-align: center;
+          padding: 0 16px 24px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gene path,
+        .preview .wipe.go {
+          transition: none;
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/">die-lab</a>
+      <nav>
+        <a href="/papers/" data-go="/papers/">Publications</a>
+        <a href="/curriculum/" data-go="/curriculum/">CV</a>
+        <a href="/">Main site</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="preview" aria-live="polite">
+        <iframe id="frame" title="Section preview" loading="lazy"></iframe>
+        <div class="wipe" id="wipe"></div>
+        <div class="cap" id="cap"></div>
+      </div>
+      <div class="genome" id="genome">
+        <svg viewBox="-520 -520 1040 1040" role="group" aria-label="Site menu drawn as a circular mitochondrial genome">
+          <g id="rot"></g>
+          <g id="labels"></g>
+        </svg>
+        <div class="center">
+          <div class="kind" id="cKind">die-lab · mtDNA</div>
+          <div class="name" id="cName">die-lab</div>
+          <div class="desc" id="cDesc">Spin the genome. Pick a gene.</div>
+        </div>
+      </div>
+    </main>
+    <p class="hint">Drag to spin · click a gene to open it</p>
+
+    <script>
+      /* =====================================================
+         1) CONTENUTI: le stesse sezioni della home.
+         c = colore per tipo, len = lunghezza del "gene" (solo estetica)
+         ===================================================== */
+      const C = { research: "#ff7a45", software: "#4fc3ff", papers: "#7fd1c7", side: "#ff8fa3", more: "#ece8dc" };
+      const sections = [
+        {
+          name: "smithRNAs",
+          short: "smithRNAs",
+          kind: "Research line",
+          t: "research",
+          url: "/research/smithrnas/",
+          desc: "Small RNAs of mitochondrial origin: how to find them, how widespread they are, what they regulate.",
+        },
+        {
+          name: "Mitochondria & sex",
+          short: "Mito & sex",
+          kind: "Research line",
+          t: "research",
+          url: "/research/mitochondria-sex/",
+          desc: "The role of mitochondria in sex determination in bivalves.",
+        },
+        {
+          name: "Wolbachia",
+          short: "Wolbachia",
+          kind: "Research line",
+          t: "research",
+          url: "/research/wolbachia/",
+          desc: "A possible bacterial origin of these regulatory elements.",
+        },
+        {
+          name: "SmithHunter2",
+          short: "SmithHunter2",
+          kind: "Software",
+          t: "software",
+          url: "/software/smithhunter2/",
+          desc: "Find small RNA loci on every genome in a sample.",
+        },
+        {
+          name: "SmithRNAs in Metazoa",
+          short: "GBE 2025",
+          kind: "Genome Biology and Evolution · 2025",
+          t: "papers",
+          url: "/papers/smithrnas/",
+          desc: "SmithRNAs: a common feature among Metazoa.",
+        },
+        {
+          name: "SmithHunter paper",
+          short: "BMC 2024",
+          kind: "BMC Bioinformatics · 2024",
+          t: "papers",
+          url: "/papers/smithhunter/",
+          desc: "A workflow for the identification of candidate smithRNAs and their targets.",
+        },
+        {
+          name: "learning-psf",
+          short: "learning-psf",
+          kind: "Web app · Italian",
+          t: "side",
+          url: "/projects-side/learning-psf/",
+          desc: "Learn the lines of a theatre script.",
+        },
+        {
+          name: "X4 Send",
+          short: "X4 Send",
+          kind: "Android · Kotlin",
+          t: "side",
+          url: "/projects-side/x4send/",
+          desc: "Send books over Wi-Fi to an Xteink X4 e-reader.",
+        },
+        {
+          name: "Carniere",
+          short: "Carniere",
+          kind: "Web app · Italian",
+          t: "side",
+          url: "/projects-side/carniere/",
+          desc: "Recreational fishing: spots, depth, activity estimate.",
+        },
+        { name: "Curriculum", short: "CV", kind: "CV", t: "more", url: "/curriculum/", desc: "Experience, education, talks and funding." },
+        { name: "Repositories", short: "Code", kind: "Code", t: "more", url: "/code/", desc: "Pipelines and tools on GitHub." },
+      ];
+      /* geni decorativi sul filamento interno (nomi dei geni mitocondriali) */
+      const fillers = ["D-loop", "12S", "16S", "ND1", "ND2", "COX1", "COX2", "ATP8/6", "COX3", "ND3", "ND4L/4", "ND5", "ND6", "CYTB"];
+
+      /* =====================================================
+         2) GEOMETRIA
+         ===================================================== */
+      const NS = "http://www.w3.org/2000/svg",
+        rot = document.getElementById("rot"),
+        labels = document.getElementById("labels"),
+        R1 = 250,
+        R2 = 284, // filamento esterno: le sezioni
+        r1 = 212,
+        r2 = 240, // filamento interno: geni decorativi
+        RL = 302; // dove iniziano le etichette
+      const el = (tag, attrs = {}, parent) => {
+        const n = document.createElementNS(NS, tag);
+        for (const k in attrs) n.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(n);
+        return n;
+      };
+      const pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+      function arc(ri, ro, a0, a1) {
+        const big = a1 - a0 > Math.PI ? 1 : 0,
+          [x0, y0] = pol(ro, a0),
+          [x1, y1] = pol(ro, a1),
+          [x2, y2] = pol(ri, a1),
+          [x3, y3] = pol(ri, a0);
+        return `M${x0} ${y0}A${ro} ${ro} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 ${big} 0 ${x3} ${y3}Z`;
+      }
+      const TAU = Math.PI * 2,
+        GAP = TAU / 260; // piccolo spazio tra un gene e l'altro (lì vanno i tRNA)
+      const n = sections.length,
+        slot = TAU / n;
+
+      /* scala in kb e sequenza che gira lungo il bordo interno */
+      const scale = el("g", { class: "scale" }, rot);
+      for (let k = 0; k < 66; k++) {
+        const a = (k / 66) * TAU,
+          long = k % 6 === 0,
+          [x0, y0] = pol(196, a),
+          [x1, y1] = pol(long ? 184 : 190, a);
+        el("line", { x1: x0, y1: y0, x2: x1, y2: y1 }, scale);
+        if (long && k) {
+          const [tx, ty] = pol(170, a),
+            t = el(
+              "text",
+              { x: tx, y: ty, "text-anchor": "middle", "dominant-baseline": "middle", transform: `rotate(${(a * 180) / Math.PI + 90} ${tx} ${ty})` },
+              scale
+            );
+          t.textContent = (k / 4).toFixed(1).replace(".0", "") + "k";
+        }
+      }
+      const seq = el("g", { class: "seq" }, rot);
+      el("path", { id: "seqPath", d: `M 0 -150 A 150 150 0 1 1 -0.01 -150`, fill: "none" }, seq);
+      const st = el("text", {}, seq),
+        tp = el("textPath", { href: "#seqPath" }, st);
+      tp.textContent = Array.from({ length: 150 }, () => "ACGU"[(Math.random() * 4) | 0]).join("");
+
+      /* filamento interno: geni decorativi, con il nome lungo l'arco */
+      const fl = el("g", { class: "filler" }, rot),
+        fs = TAU / fillers.length;
+      fillers.forEach((name, k) => {
+        const a0 = k * fs + GAP + fs * 0.08,
+          a1 = (k + 1) * fs - GAP;
+        el("path", { d: arc(r1, r2, a0, a1) }, fl);
+        el("path", { id: "fp" + k, d: `M${pol(r1 + 9, a0).join(" ")}A${r1 + 9} ${r1 + 9} 0 0 1 ${pol(r1 + 9, a1).join(" ")}`, fill: "none" }, fl);
+        const t = el("text", {}, fl),
+          p = el("textPath", { href: "#fp" + k, startOffset: "50%", "text-anchor": "middle" }, t);
+        p.textContent = name;
+        /* tRNA: trattini tra un gene e l'altro */
+        const [x0, y0] = pol(r1 - 4, k * fs + fs * 0.04),
+          [x1, y1] = pol(R2 + 4, k * fs + fs * 0.04);
+        el("line", { class: "trna", x1: x0, y1: y0, x2: x1, y2: y1 }, fl);
+      });
+
+      /* filamento esterno: le sezioni del sito */
+      const genes = sections.map((s, i) => {
+        s.c = C[s.t];
+        s.mid = (i + 0.5) * slot;
+        const g = el("g", { class: "gene", tabindex: 0, role: "button", "aria-label": s.name, style: `--c:${s.c}` }, rot);
+        el("path", { d: arc(R1, R2, i * slot + GAP, (i + 1) * slot - GAP), fill: s.c, style: "transform-origin:0 0" }, g);
+        /* freccia del verso di lettura, come nelle mappe dei genomi */
+        const [ax, ay] = pol((R1 + R2) / 2, (i + 1) * slot - GAP * 3);
+        el("circle", { cx: ax, cy: ay, r: 3, fill: "#0f1412", "pointer-events": "none" }, g);
+        const lab = el("g", { class: "label", style: `--c:${s.c}` }, labels);
+        el("line", {}, lab);
+        const t = el("text", { "dominant-baseline": "middle" }, lab);
+        t.textContent = s.short;
+        const pick = () => select(i, true);
+        g.addEventListener("click", pick);
+        lab.addEventListener("click", pick);
+        g.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            pick();
+          }
+        });
+        for (const target of [g, lab]) {
+          target.addEventListener("pointerenter", () => hover(i));
+          target.addEventListener("pointerleave", () => hover(-1));
+        }
+        g.addEventListener("focus", () => hover(i));
+        g.addEventListener("blur", () => hover(-1));
+        return { g, lab, line: lab.firstChild, text: t };
+      });
+
+      /* =====================================================
+         3) ROTAZIONE: lenta, si ferma in hover, si trascina
+         ===================================================== */
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches,
+        box = document.getElementById("genome");
+      let angle = -Math.PI / 2 - slot / 2, // il primo gene parte in alto
+        speed = reduce ? 0 : 0.1, // rad/s
+        target = speed,
+        hot = -1,
+        drag = null,
+        last = 0;
+      function placeLabels() {
+        genes.forEach((G, i) => {
+          const a = sections[i].mid + angle,
+            deg = ((a * 180) / Math.PI) % 360,
+            left = Math.cos(a) < 0,
+            [x0, y0] = pol(R2 + 4, a),
+            [x1, y1] = pol(RL - 4, a),
+            [tx, ty] = pol(RL, a);
+          G.line.setAttribute("x1", x0);
+          G.line.setAttribute("y1", y0);
+          G.line.setAttribute("x2", x1);
+          G.line.setAttribute("y2", y1);
+          /* etichette lungo il raggio, girate a metà cerchio per restare leggibili */
+          G.text.setAttribute("x", tx);
+          G.text.setAttribute("y", ty);
+          G.text.setAttribute("text-anchor", left ? "end" : "start");
+          G.text.setAttribute("transform", `rotate(${left ? deg + 180 : deg} ${tx} ${ty})`);
+        });
+      }
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+        last = now;
+        if (!drag) {
+          speed += (target - speed) * Math.min(1, dt * 3);
+          angle += speed * dt;
+        }
+        rot.setAttribute("transform", `rotate(${(angle * 180) / Math.PI})`);
+        placeLabels();
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      function hover(i) {
+        hot = i;
+        genes.forEach((G, k) => G.lab.classList.toggle("hot", k === i));
+        target = reduce || i >= 0 ? 0 : 0.1;
+      }
+      const centerAngle = (e) => {
+        const b = box.getBoundingClientRect();
+        return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2);
+      };
+      box.addEventListener("pointerdown", (e) => {
+        drag = { a: centerAngle(e), t: performance.now(), moved: 0, id: e.pointerId };
+      });
+      addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        let d = centerAngle(e) - drag.a;
+        if (d > Math.PI) d -= TAU;
+        if (d < -Math.PI) d += TAU;
+        const now = performance.now();
+        drag.moved += Math.abs(d);
+        if (drag.moved > 0.03) box.classList.add("drag");
+        angle += d;
+        speed = d / Math.max(0.008, (now - drag.t) / 1000);
+        drag.a += d;
+        drag.t = now;
+      });
+      addEventListener("pointerup", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        /* dopo una trascinata il click non deve selezionare il gene */
+        if (drag.moved > 0.03) addEventListener("click", (ev) => ev.stopPropagation(), { capture: true, once: true });
+        speed = Math.max(-3, Math.min(3, speed));
+        drag = null;
+        box.classList.remove("drag");
+      });
+
+      /* =====================================================
+         4) RIQUADRO: la pagina della sezione scelta
+         ===================================================== */
+      const frameEl = document.getElementById("frame"),
+        preview = document.querySelector(".preview"),
+        wipe = document.getElementById("wipe"),
+        phone = matchMedia("(max-width: 700px)");
+      let active = -1,
+        pageUrl = "";
+      function select(i, user) {
+        if (i === active) return;
+        active = i;
+        const s = sections[i];
+        genes.forEach((G, k) => {
+          G.g.classList.toggle("on", k === i);
+          G.lab.classList.toggle("on", k === i);
+        });
+        document.getElementById("cKind").textContent = s.kind;
+        const nm = document.getElementById("cName");
+        nm.textContent = s.name;
+        nm.style.setProperty("--c", s.c);
+        document.getElementById("cDesc").textContent = s.desc;
+        document.getElementById("cap").textContent = s.kind;
+        preview.style.setProperty("--c", s.c);
+        if (user && !reduce) {
+          wipe.classList.remove("go");
+          void wipe.offsetWidth;
+          wipe.classList.add("go");
+        }
+        pageUrl = s.url;
+        frameEl.classList.remove("ready");
+        setTimeout(() => frameEl.contentWindow.location.replace(s.url), user && !reduce ? 300 : 0);
+        if (user && phone.matches) preview.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "end" });
+      }
+      frameEl.addEventListener("load", () => {
+        const doc = frameEl.contentDocument;
+        if (!doc || doc.location.pathname !== pageUrl) return;
+        frameEl.classList.add("ready");
+        /* nessuna pagina dedicata: solo i link esterni si aprono, in una nuova scheda */
+        doc.addEventListener("click", (e) => {
+          e.preventDefault();
+          const link = e.target.closest("a[href]");
+          if (link && new URL(link.href).origin !== location.origin) window.open(link.href, "_blank", "noopener");
+        });
+      });
+      function fit() {
+        const w = preview.clientWidth,
+          zoom = phone.matches ? 1 : Math.min(1, w / 960);
+        frameEl.style.width = w / zoom + "px";
+        frameEl.style.height = preview.clientHeight / zoom + "px";
+        frameEl.style.transform = `scale(${zoom})`;
+      }
+      new ResizeObserver(fit).observe(preview);
+
+      /* Publications / CV in alto: selezionano il gene, niente pagina dedicata */
+      document.querySelectorAll("header [data-go]").forEach((a) =>
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const i = sections.findIndex((s) => s.url.startsWith(a.dataset.go));
+          if (i >= 0) select(i, true);
+        })
+      );
+      select(0, false);
+    </script>
+  </body>
+</html>

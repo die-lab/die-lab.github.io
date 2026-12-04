@@ -109,11 +109,11 @@ permalink: /
       .intro h1 {
         text-transform: none;
       }
-      /* ===== Ritratto in lettere (assets/img/hero-letters.json) =====
-         Un canvas fisso dietro tutta la pagina: lettere A C G U la cui luminosità
-         ricalca la foto. Passando il mouse la zona sotto si schiarisce, al click
-         tutto il suo gruppo di colore si colora per 10 secondi; scorrendo, il
-         ritratto si attenua e resta come sfondo del sito. */
+      /* ===== Mappa di Bologna in lettere (assets/img/bologna-letters.json) =====
+         Un canvas fisso dietro tutta la pagina: lettere A C G U che disegnano i
+         quartieri di Bologna (i confini più chiari). Passando il mouse il quartiere
+         sotto si schiarisce, al click si colora per 10 secondi; scorrendo, la
+         mappa si attenua e resta come sfondo del sito. */
       #bases {
         position: fixed;
         inset: 0;
@@ -143,6 +143,84 @@ permalink: /
       .intro > * {
         z-index: 1;
         pointer-events: none;
+      }
+      /* ===== Foto a linee in cima all'intro (assets/img/hero-lines.svg) =====
+         Ogni <path> è un gruppo di colore della foto: toccandolo, tutte le zone
+         di quel gruppo si colorano per qualche secondo. Sta su un fondo pieno,
+         senza lettere dietro. */
+      .intro > .art {
+        position: relative;
+        z-index: 2;
+        pointer-events: auto;
+        height: clamp(240px, 42vh, 480px);
+        height: clamp(240px, 42svh, 480px);
+        margin-bottom: clamp(20px, 4vh, 40px);
+        overflow: hidden;
+        background: var(--bg);
+        box-shadow: 0 0 0 1px var(--line, #2c3531);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      .art svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transform: scaleX(-1);
+      }
+      .art path {
+        fill: var(--c);
+        fill-rule: evenodd;
+        fill-opacity: 0;
+        stroke: var(--fg);
+        stroke-opacity: 0.5;
+        stroke-width: 1.1;
+        vector-effect: non-scaling-stroke;
+        transition:
+          fill-opacity 0.9s ease,
+          stroke-opacity 0.3s;
+      }
+      .art path.hover {
+        stroke-opacity: 0.8;
+      }
+      .art path.lit {
+        fill-opacity: 0.92;
+        stroke-opacity: 0.95;
+        transition:
+          fill-opacity 0.25s ease,
+          stroke-opacity 0.25s;
+      }
+      .art.drawing path {
+        stroke-dasharray: 1;
+        animation: draw 2.6s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+      }
+      @keyframes draw {
+        from {
+          stroke-dashoffset: 1;
+        }
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      .art .art-hint {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        padding: 4px 8px;
+        border-radius: 99px;
+        background: rgba(15, 20, 18, 0.8);
+        font:
+          400 10px "Space Mono",
+          monospace;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .art.drawing path {
+          animation: none;
+        }
       }
       .intro .hint {
         position: absolute;
@@ -760,6 +838,7 @@ permalink: /
 
     <canvas id="bases" aria-hidden="true"></canvas>
     <section class="intro">
+      <div class="art" id="art" aria-hidden="true"><span class="art-hint">Tap the picture</span></div>
       <h1 id="name">die-lab</h1>
       <p>
         I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the
@@ -771,7 +850,7 @@ permalink: /
         determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>.
       </p>
       <div class="scroll-hint">↓ Scroll to explore</div>
-      <div class="hint">Click the picture</div>
+      <div class="hint">Bologna, by quartiere: click the map</div>
     </section>
 
     <section class="reads" id="reads" aria-label="Reads of the day">
@@ -1293,6 +1372,43 @@ permalink: /
          ===================================================== */
       if (!reduce) scramble(document.getElementById("name"), "die-lab", 1200);
 
+      /* foto a linee: si disegna all'avvio; toccando una zona si colora tutto il suo gruppo */
+      (async function lineArt() {
+        const art = document.getElementById("art");
+        try {
+          const r = await fetch("/assets/img/hero-lines.svg");
+          if (!r.ok) return;
+          art.insertAdjacentHTML("afterbegin", await r.text());
+        } catch (e) {
+          return;
+        }
+        const paths = [...art.querySelectorAll("path")];
+        paths.forEach((p) => {
+          p.style.setProperty("--c", p.dataset.c);
+          p.setAttribute("pathLength", "1");
+        });
+        if (!reduce) {
+          art.classList.add("drawing");
+          setTimeout(() => art.classList.remove("drawing"), 2700);
+        }
+        const group = (g) => paths.filter((p) => p.dataset.g === g);
+        const timers = {};
+        art.addEventListener("pointerover", (e) => {
+          if (e.target.tagName === "path") group(e.target.dataset.g).forEach((p) => p.classList.add("hover"));
+        });
+        art.addEventListener("pointerout", (e) => {
+          if (e.target.tagName === "path") group(e.target.dataset.g).forEach((p) => p.classList.remove("hover"));
+        });
+        art.addEventListener("click", (e) => {
+          if (e.target.tagName !== "path") return;
+          const g = e.target.dataset.g;
+          group(g).forEach((p) => p.classList.add("lit"));
+          tick();
+          clearTimeout(timers[g]);
+          timers[g] = setTimeout(() => group(g).forEach((p) => p.classList.remove("lit")), 4000);
+        });
+      })();
+
       let paintAll = () => {};
       /* ritratto in lettere: vedi il commento nel CSS (#bases) */
       (async function letters() {
@@ -1301,15 +1417,17 @@ permalink: /
           intro = document.querySelector(".intro");
         let D;
         try {
-          const r = await fetch("/assets/img/hero-letters.json");
+          const r = await fetch("/assets/img/bologna-letters.json");
           if (!r.ok) return;
           D = await r.json();
         } catch (e) {
           return;
         }
-        const ABC = "ACGU",
-          CW = 11,
+        /* celle più piccole sul telefono, così la mappa resta riconoscibile */
+        let CW = 11,
           CH = 14,
+          FONT = '400 11px "Space Mono", monospace';
+        const ABC = "ACGU",
           FG = "#ece8dc",
           ACC = "#ff7a45",
           R = 80,
@@ -1343,18 +1461,22 @@ permalink: /
           }
           return `hsl(${h * 60} ${Math.max(s, 0.45) * 100}% ${Math.min(Math.max(l, 0.58), 0.78) * 100}%)`;
         });
-        /* punto dello schermo -> [luminosità, gruppo]. La foto copre lo schermo, specchiata, con il viso a destra */
+        /* punto dello schermo -> [luminosità, gruppo]. La mappa sta intera nello schermo:
+           sul computer a destra (a sinistra c'è il testo), sul telefono centrata.
+           Fuori dalla città (gruppo 9) e attorno alla mappa restano lettere tenui. */
+        let top = 0; // la mappa sta sotto la foto a linee, così nella prima schermata si vede intera
         function sample(cx, cy) {
-          const s = Math.max(W / D.w, H / D.h),
-            iw = D.w * s,
-            ih = D.h * s;
-          const ox = Math.min(0, Math.max(W - iw, W * 0.5 - iw * 0.72)),
-            oy = (H - ih) / 2;
-          const u = D.w - 1 - Math.floor((cx - ox) / s),
+          const wide = W > 700,
+            room = H - top - 12,
+            s = wide ? Math.min((W * 0.58) / D.w, room / D.h) : Math.min(W / D.w, room / D.h),
+            ox = wide ? W - D.w * s - W * 0.03 : (W - D.w * s) / 2,
+            oy = top + (room - D.h * s) / 2;
+          const u = Math.floor((cx - ox) / s),
             v = Math.floor((cy - oy) / s);
           if (u < 0 || v < 0 || u >= D.w || v >= D.h) return [0, -1];
-          const k = v * D.w + u;
-          return [+D.lum[k], +D.grp[k]];
+          const k = v * D.w + u,
+            g = +D.grp[k];
+          return [+D.lum[k], g === 9 ? -1 : g];
         }
         function resize() {
           const d = Math.min(devicePixelRatio || 1, 2);
@@ -1363,11 +1485,17 @@ permalink: /
           cv.width = W * d;
           cv.height = H * d;
           x.setTransform(d, 0, 0, d, 0, 0);
+          const small = W <= 700;
+          CW = small ? 7 : 11;
+          CH = small ? 9 : 14;
+          FONT = `400 ${small ? 8 : 11}px "Space Mono", monospace`;
+          const art = document.getElementById("art");
+          top = art ? Math.min(H * 0.55, Math.max(0, art.getBoundingClientRect().bottom + scrollY + 8)) : 0;
           cells = [];
           for (let y = 4; y < H; y += CH)
             for (let X = 4; X < W; X += CW) {
               const [l, g] = sample(X + CW / 2, y + CH / 2);
-              cells.push({ x: X, y, g, l, a: 0.04 + (l / 9) ** 1.4 * 0.62, ch: ABC[(Math.random() * 4) | 0] });
+              cells.push({ x: X, y, g, l, a: l ? 0.06 + (l / 9) ** 1.4 * 0.62 : 0.032, ch: ABC[(Math.random() * 4) | 0] });
             }
           kick();
         }
@@ -1381,7 +1509,7 @@ permalink: /
         }
         function render(now) {
           x.clearRect(0, 0, W, H);
-          x.font = '400 11px "Space Mono", monospace';
+          x.font = FONT;
           x.textBaseline = "top";
           const la = {};
           for (const g in lit) {
@@ -1396,7 +1524,7 @@ permalink: /
           for (const c of cells) {
             let a = c.a * fade,
               col = FG;
-            if (c.g === hoverG) a = Math.min(1, Math.max(a, 0.3) + 0.12);
+            if (hoverG >= 0 && c.g === hoverG) a = Math.min(1, Math.max(a, 0.3) + 0.12);
             const v = la[c.g];
             if (v) {
               col = COLORS[c.g];
@@ -1434,7 +1562,7 @@ permalink: /
         addEventListener("pointermove", (e) => {
           mx = e.clientX;
           my = e.clientY;
-          const inIntro = intro.getBoundingClientRect().bottom > my && fade > 0.5;
+          const inIntro = intro.getBoundingClientRect().bottom > my && fade > 0.5 && !e.target.closest?.(".art");
           hoverG = inIntro ? sample(mx, my)[1] : -1;
           lastMove = performance.now();
           kick();
@@ -1445,6 +1573,7 @@ permalink: /
           kick();
         });
         intro.addEventListener("click", (e) => {
+          if (e.target.closest(".art")) return;
           const g = sample(e.clientX, e.clientY)[1];
           if (g < 0) return;
           lit[g] = { t: performance.now(), d: LIT };

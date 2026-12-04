@@ -1534,12 +1534,26 @@
           .then((r) => (r.ok ? r.json() : []))
           .then((d) => (thoughts = Array.isArray(d) ? d.filter((t) => t && t.text) : []))
           .catch(() => {});
-        /* articoli recenti e più citati su questi temi, da Europe PMC (in cache per 6 ore) */
+        /* Read arancioni: prima i paper preferiti scritti a mano in _data/favourite_papers.yml
+           (in ordine, il più amato va sulla read più in alto); se la lista è vuota,
+           gli articoli recenti e più citati da Europe PMC, scaricati una volta al giorno
+           e tenuti fissi per tutta la giornata. */
         (async () => {
-          const KEY = "dl-papers-v1";
           try {
-            const c = JSON.parse(sessionStorage.getItem(KEY) || "null");
-            if (c && Date.now() - c.t < 6 * 3600e3) return (papers = c.p);
+            const r = await fetch("/favourite-papers.json");
+            const fav = r.ok ? await r.json() : [];
+            if (Array.isArray(fav) && fav.length) {
+              papers = fav
+                .filter((p) => p && p.title)
+                .map((p) => ({ title: p.title, by: p.authors || "", where: p.where || "", date: p.date ? String(p.date) : "", url: p.url || "" }));
+              if (papers.length) return;
+            }
+          } catch (e) {}
+          const KEY = "dl-papers-day",
+            today = new Date().toDateString();
+          try {
+            const c = JSON.parse(localStorage.getItem(KEY) || "null");
+            if (c && c.d === today && c.p.length) return (papers = c.p);
           } catch (e) {}
           const day = (d) => d.toISOString().slice(0, 10),
             to = new Date(),
@@ -1562,7 +1576,7 @@
                 url: p.doi ? "https://doi.org/" + p.doi : `https://europepmc.org/article/${p.source}/${p.id}`,
               }));
             try {
-              sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), p: papers }));
+              if (papers.length) localStorage.setItem(KEY, JSON.stringify({ d: today, p: papers }));
             } catch (e) {}
           } catch (e) {}
         })();
@@ -1636,7 +1650,7 @@
             const p = papers[r.k % papers.length];
             return `<small>Fresh paper${p.where ? " · " + esc(p.where) : ""}${p.date ? " · " + esc(p.date) : ""}</small>${esc(p.title)}<span class="by">${esc(
               p.by.length > 90 ? p.by.slice(0, 90) + "…" : p.by
-            )}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">Read it →</a>`;
+            )}</span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Read it →</a>` : ""}`;
           }
           const pool = thoughts.concat(TRIESTINO.map((text) => ({ text, lang: "triestino" })));
           const it = pool[(r.k * 7) % pool.length];

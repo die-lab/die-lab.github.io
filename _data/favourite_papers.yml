@@ -1,0 +1,10 @@
+# Paper preferiti per le read arancioni della home.
+# In ordine di preferenza: il primo (il più amato) va sulla read più in alto.
+# Finché la lista è vuota, le read arancioni mostrano gli articoli del giorno da Europe PMC.
+#
+# - title: "Titolo del paper"
+#   authors: "Rossi A, Bianchi B, et al."
+#   where: "Nature"
+#   date: "2026"
+#   url: "https://doi.org/10.xxxx/xxxxx"
+[]

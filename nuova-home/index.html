@@ -1573,7 +1573,7 @@ permalink: /
           cv = document.getElementById("readsCv"),
           x = cv.getContext("2d"),
           tip = document.getElementById("readTip");
-        /* frasi in triestino per quando non ci sono pensieri */
+        /* frasi in triestino: le read grigie mostrano, mescolati, pensieri e frasi in triestino */
         const TRIESTINO = [
           "No se pol.",
           "Ocio che riva la bora!",
@@ -1587,6 +1587,13 @@ permalink: /
           "In Carso se pensa mejo.",
           "Sto genoma xe più complicà de un'osmiza de domenica.",
           "Se no xe oggi, sarà doman.",
+          "Xe più giorni che luganighe.",
+          "Viva l'A e po bon.",
+          "La gallina con do teste.",
+          "Un manigheto in bar Stadio.",
+          "Un toc al Pedocin.",
+          "Ciapa la 6 is my real life now.",
+          "El delfin convien più del bus, se te lo ciapi tanto.",
         ];
         let thoughts = [],
           papers = [];
@@ -1698,7 +1705,7 @@ permalink: /
               p.by.length > 90 ? p.by.slice(0, 90) + "…" : p.by
             )}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">Read it →</a>`;
           }
-          const pool = thoughts.length ? thoughts : TRIESTINO.map((text) => ({ text, lang: "triestino" }));
+          const pool = thoughts.concat(TRIESTINO.map((text) => ({ text, lang: "triestino" })));
           const it = pool[(r.k * 7) % pool.length];
           return (it.lang ? "" : `<small>Thought${it.date ? " · " + esc(it.date) : ""}</small>`) + esc(it.text);
         }

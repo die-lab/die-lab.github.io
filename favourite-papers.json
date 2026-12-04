@@ -1,0 +1,6 @@
+---
+layout: null
+permalink: /favourite-papers.json
+sitemap: false
+---
+{{ site.data.favourite_papers | jsonify }}

@@ -703,6 +703,47 @@ permalink: /
         .preview .cap {
           display: none;
         }
+        /* telefono: di base il riquadro è solo una finestra, e scorrendoci sopra scorre il menu.
+           Un tocco lo "sblocca": allora si scorre la pagina dentro il riquadro,
+           e un tocco sul menu lo blocca di nuovo. */
+        .preview.on iframe {
+          pointer-events: none;
+        }
+        .preview.on.unlocked iframe {
+          pointer-events: auto;
+        }
+        .preview.on.unlocked {
+          box-shadow: 0 0 0 2px var(--accent);
+        }
+        .preview span.lock {
+          display: block;
+        }
+      }
+      .preview .lock {
+        display: none;
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        z-index: 2;
+        padding: 6px 10px;
+        border-radius: 99px;
+        background: rgba(15, 20, 18, 0.85);
+        border: 1px solid #2c3531;
+        font:
+          700 10px "Space Mono",
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--fg);
+        pointer-events: none;
+      }
+      .preview.unlocked .lock {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      /* niente "ancoraggio" automatico dello scroll: evita i salti mentre l'anteprima cambia */
+      html {
+        overflow-anchor: none;
       }
     </style>
   </head>
@@ -750,7 +791,8 @@ permalink: /
     </section>
 
     <div class="preview">
-      <img id="previewImg" alt="" /><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe>
+      <img id="previewImg" alt="" /><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe
+      ><span class="lock" id="previewLock">Tap to read</span>
     </div>
     <main class="list" id="list"></main>
 
@@ -1125,7 +1167,9 @@ permalink: /
               if (performance.now() - lastScroll > 250) setActive(i);
             });
             /* nessuna pagina dedicata: il click (o il tocco sul telefono) mostra solo l'anteprima */
-            row.addEventListener("click", () => (phone.matches ? focusSection(it.url) : setActive(i)));
+            row.addEventListener("click", () => setActive(i));
+            /* il tocco non deve dare il focus alla riga: alcuni browser la ricentrano */
+            row.addEventListener("mousedown", (e) => e.preventDefault());
             row.addEventListener("keydown", (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -1143,6 +1187,7 @@ permalink: /
       function setActive(i) {
         if (i === active) return;
         active = i;
+        lockPreview();
         rows.forEach((r, k) => r.classList.toggle("active", k === i));
         previewImg.src = items[i].src;
         showPage(items[i].url);
@@ -1204,8 +1249,19 @@ permalink: /
       new ResizeObserver(fit).observe(document.querySelector(".preview"));
 
       /* l'anteprima compare solo quando l'indice arriva al centro */
-      const preview = document.querySelector(".preview");
+      const preview = document.querySelector(".preview"),
+        lockEl = document.getElementById("previewLock");
       let previewShown = false;
+      function lockPreview() {
+        preview.classList.remove("unlocked");
+        lockEl.textContent = "Tap to read";
+      }
+      preview.addEventListener("click", () => {
+        if (!phone.matches || preview.classList.contains("unlocked")) return;
+        preview.classList.add("unlocked");
+        lockEl.textContent = "Tap the menu to go back";
+      });
+      list.addEventListener("click", lockPreview);
       function onScroll() {
         if (!rows.length) return;
         lastScroll = performance.now();
@@ -1427,6 +1483,8 @@ permalink: /
          ===================================================== */
       if (window.ScrollTrigger && !reduce) {
         gsap.registerPlugin(ScrollTrigger);
+        /* sul telefono la barra degli indirizzi che compare e sparisce non deve ricalcolare tutto (salti) */
+        ScrollTrigger.config({ ignoreMobileResize: true });
         gsap
           .timeline({ scrollTrigger: { trigger: ".intro", start: "top top", end: "bottom top", scrub: 0.6 } })
           .to("#name", { scale: 0.35, yPercent: -120, opacity: 0, transformOrigin: "0% 0%", ease: "power1.in" }, 0)

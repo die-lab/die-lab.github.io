@@ -44,6 +44,7 @@
           monospace;
         letter-spacing: 0.06em;
         text-transform: uppercase;
+        background: linear-gradient(var(--bg) 65%, transparent);
       }
       header nav {
         display: flex;
@@ -56,6 +57,20 @@
         text-decoration: underline;
       }
 
+      /* sfondo di nucleotidi: lo stesso ritratto in lettere A C G U della home, tenue */
+      #bases {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      main,
+      .hint {
+        position: relative;
+        z-index: 1;
+      }
       main {
         min-height: 100vh;
         min-height: 100svh;
@@ -297,7 +312,7 @@
           animation: none;
         }
       }
-    </style> </head> <body> <header> <a href="/">die-lab</a> <nav> <a href="/papers/" data-go="/papers/">Publications</a> <a href="/curriculum/" data-go="/curriculum/">CV</a> <a href="/">Main site</a> </nav> </header> <main> <div class="preview" aria-live="polite"> <iframe id="frame" title="Section preview" loading="lazy"></iframe> <div class="wipe" id="wipe"></div> <div class="cap" id="cap"></div> </div> <div class="genome" id="genome"> <svg viewbox="-520 -520 1040 1040" role="group" aria-label="Site menu drawn as a circular mitochondrial genome"> <g id="rot"></g> <g id="labels"></g> </svg> <div class="center"> <div class="kind" id="cKind">die-lab · mtDNA</div> <div class="name" id="cName">die-lab</div> <div class="desc" id="cDesc">Spin the genome. Pick a gene.</div> </div> </div> </main> <p class="hint">Drag to spin · click a gene to open it</p> <script>
+    </style> </head> <body> <header> <a href="/">die-lab</a> <nav> <a href="/papers/" data-go="/papers/">Publications</a> <a href="/curriculum/" data-go="/curriculum/">CV</a> <a href="/">Main site</a> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <main> <div class="preview" aria-live="polite"> <iframe id="frame" title="Section preview" loading="lazy"></iframe> <div class="wipe" id="wipe"></div> <div class="cap" id="cap"></div> </div> <div class="genome" id="genome"> <svg viewbox="-520 -520 1040 1040" role="group" aria-label="Site menu drawn as a circular mitochondrial genome"> <circle r="300" fill="#0f1412" opacity="0.9"></circle> <g id="rot"></g> <g id="labels"></g> </svg> <div class="center"> <div class="kind" id="cKind">die-lab · mtDNA</div> <div class="name" id="cName">die-lab</div> <div class="desc" id="cDesc">Spin the genome. Pick a gene.</div> </div> </div> </main> <p class="hint">Drag to spin · click a gene to open it</p> <script>
       /* =====================================================
          1) CONTENUTI: le stesse sezioni della home.
          c = colore per tipo, len = lunghezza del "gene" (solo estetica)
@@ -625,4 +640,112 @@
         })
       );
       select(0, false);
+
+      /* =====================================================
+         5) SFONDO DI NUCLEOTIDI
+         Il ritratto in lettere della home (assets/img/hero-letters.json), tenue.
+         Attorno al puntatore le lettere si accendono nel colore del gene scelto,
+         e qualche base ogni tanto "muta".
+         ===================================================== */
+      (async function bases() {
+        const cv = document.getElementById("bases"),
+          x = cv.getContext("2d");
+        let D;
+        try {
+          const r = await fetch("/assets/img/hero-letters.json");
+          if (!r.ok) return;
+          D = await r.json();
+        } catch (e) {
+          return;
+        }
+        const ABC = "ACGU",
+          CW = 11,
+          CH = 14,
+          R = 90,
+          FADE = 0.38;
+        let W = 0,
+          H = 0,
+          cells = [],
+          mx = -1e4,
+          my = -1e4,
+          dirty = true;
+        function sample(cx, cy) {
+          const s = Math.max(W / D.w, H / D.h),
+            iw = D.w * s,
+            ih = D.h * s,
+            ox = Math.min(0, Math.max(W - iw, W * 0.5 - iw * 0.72)),
+            oy = (H - ih) / 2,
+            u = D.w - 1 - Math.floor((cx - ox) / s),
+            v = Math.floor((cy - oy) / s);
+          if (u < 0 || v < 0 || u >= D.w || v >= D.h) return 0;
+          return +D.lum[v * D.w + u];
+        }
+        function resize() {
+          const d = Math.min(devicePixelRatio || 1, 2);
+          W = innerWidth;
+          H = innerHeight;
+          cv.width = W * d;
+          cv.height = H * d;
+          x.setTransform(d, 0, 0, d, 0, 0);
+          cells = [];
+          for (let y = 4; y < H; y += CH)
+            for (let X = 4; X < W; X += CW) {
+              const l = sample(X + CW / 2, y + CH / 2);
+              cells.push({ x: X, y, a: (0.04 + (l / 9) ** 1.4 * 0.62) * FADE, ch: ABC[(Math.random() * 4) | 0] });
+            }
+          dirty = true;
+        }
+        function render() {
+          x.clearRect(0, 0, W, H);
+          x.font = '400 11px "Space Mono", monospace';
+          x.textBaseline = "top";
+          const hot = active >= 0 ? sections[active].c : "#ff7a45",
+            R2 = R * R;
+          for (const c of cells) {
+            const dx = c.x - mx,
+              dy = c.y - my,
+              d2 = dx * dx + dy * dy;
+            let a = c.a,
+              col = "#ece8dc";
+            if (d2 < R2) {
+              const k = 1 - Math.sqrt(d2) / R;
+              a = a + (0.75 - a) * k;
+              if (k > 0.35) col = hot;
+            }
+            if (a < 0.015) continue;
+            x.globalAlpha = a;
+            x.fillStyle = col;
+            x.fillText(c.ch, c.x, c.y);
+          }
+          x.globalAlpha = 1;
+        }
+        let last = 0;
+        function loop(now) {
+          /* qualche base muta, poche volte al secondo */
+          if (!reduce && now - last > 120 && cells.length) {
+            last = now;
+            for (let i = 0; i < 6; i++) cells[(Math.random() * cells.length) | 0].ch = ABC[(Math.random() * 4) | 0];
+            dirty = true;
+          }
+          if (dirty) {
+            dirty = false;
+            render();
+          }
+          requestAnimationFrame(loop);
+        }
+        addEventListener("resize", resize);
+        addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          mx = e.clientX;
+          my = e.clientY;
+          dirty = true;
+        });
+        document.addEventListener("pointerleave", () => {
+          mx = my = -1e4;
+          dirty = true;
+        });
+        document.fonts?.ready.then(() => (dirty = true));
+        resize();
+        requestAnimationFrame(loop);
+      })();
     </script> </body> </html>

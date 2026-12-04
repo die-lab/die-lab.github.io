@@ -684,8 +684,49 @@
         .preview .cap {
           display: none;
         }
+        /* telefono: di base il riquadro è solo una finestra, e scorrendoci sopra scorre il menu.
+           Un tocco lo "sblocca": allora si scorre la pagina dentro il riquadro,
+           e un tocco sul menu lo blocca di nuovo. */
+        .preview.on iframe {
+          pointer-events: none;
+        }
+        .preview.on.unlocked iframe {
+          pointer-events: auto;
+        }
+        .preview.on.unlocked {
+          box-shadow: 0 0 0 2px var(--accent);
+        }
+        .preview span.lock {
+          display: block;
+        }
       }
-    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a href="/papers/">Publications</a> <a href="/curriculum/">CV</a> <a href="/alternative/">Alt<span class="sfx">ernative</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Click the picture</div> </section> <section class="reads" id="reads" aria-label="Reads of the day"> <div class="reads-head"> <div> <span class="k">Reads of the day</span> <h2>Thoughts, mapped</h2> </div> <div class="legend"> <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span> </div> </div> <div class="reads-box" id="readsBox"> <canvas id="readsCv" aria-hidden="true"></canvas> <div class="tip" id="readTip" role="status"></div> </div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
+      .preview .lock {
+        display: none;
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        z-index: 2;
+        padding: 6px 10px;
+        border-radius: 99px;
+        background: rgba(15, 20, 18, 0.85);
+        border: 1px solid #2c3531;
+        font:
+          700 10px "Space Mono",
+          monospace;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--fg);
+        pointer-events: none;
+      }
+      .preview.unlocked .lock {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      /* niente "ancoraggio" automatico dello scroll: evita i salti mentre l'anteprima cambia */
+      html {
+        overflow-anchor: none;
+      }
+    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a href="/papers/">Publications</a> <a href="/curriculum/">CV</a> <a href="/alternative/">Alt<span class="sfx">ernative</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Click the picture</div> </section> <section class="reads" id="reads" aria-label="Reads of the day"> <div class="reads-head"> <div> <span class="k">Reads of the day</span> <h2>Thoughts, mapped</h2> </div> <div class="legend"> <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span> </div> </div> <div class="reads-box" id="readsBox"> <canvas id="readsCv" aria-hidden="true"></canvas> <div class="tip" id="readTip" role="status"></div> </div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe><span class="lock" id="previewLock">Tap to read</span> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
       /* =====================================================
          1) CONTENUTI
          Voci scritte a mano; ogni voce apre una pagina in site/.
@@ -1043,7 +1084,9 @@
               if (performance.now() - lastScroll > 250) setActive(i);
             });
             /* nessuna pagina dedicata: il click (o il tocco sul telefono) mostra solo l'anteprima */
-            row.addEventListener("click", () => (phone.matches ? focusSection(it.url) : setActive(i)));
+            row.addEventListener("click", () => setActive(i));
+            /* il tocco non deve dare il focus alla riga: alcuni browser la ricentrano */
+            row.addEventListener("mousedown", (e) => e.preventDefault());
             row.addEventListener("keydown", (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -1061,6 +1104,7 @@
       function setActive(i) {
         if (i === active) return;
         active = i;
+        lockPreview();
         rows.forEach((r, k) => r.classList.toggle("active", k === i));
         previewImg.src = items[i].src;
         showPage(items[i].url);
@@ -1122,8 +1166,19 @@
       new ResizeObserver(fit).observe(document.querySelector(".preview"));
 
       /* l'anteprima compare solo quando l'indice arriva al centro */
-      const preview = document.querySelector(".preview");
+      const preview = document.querySelector(".preview"),
+        lockEl = document.getElementById("previewLock");
       let previewShown = false;
+      function lockPreview() {
+        preview.classList.remove("unlocked");
+        lockEl.textContent = "Tap to read";
+      }
+      preview.addEventListener("click", () => {
+        if (!phone.matches || preview.classList.contains("unlocked")) return;
+        preview.classList.add("unlocked");
+        lockEl.textContent = "Tap the menu to go back";
+      });
+      list.addEventListener("click", lockPreview);
       function onScroll() {
         if (!rows.length) return;
         lastScroll = performance.now();
@@ -1345,6 +1400,8 @@
          ===================================================== */
       if (window.ScrollTrigger && !reduce) {
         gsap.registerPlugin(ScrollTrigger);
+        /* sul telefono la barra degli indirizzi che compare e sparisce non deve ricalcolare tutto (salti) */
+        ScrollTrigger.config({ ignoreMobileResize: true });
         gsap
           .timeline({ scrollTrigger: { trigger: ".intro", start: "top top", end: "bottom top", scrub: 0.6 } })
           .to("#name", { scale: 0.35, yPercent: -120, opacity: 0, transformOrigin: "0% 0%", ease: "power1.in" }, 0)

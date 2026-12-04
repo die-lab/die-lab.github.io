@@ -1506,7 +1506,7 @@
           cv = document.getElementById("readsCv"),
           x = cv.getContext("2d"),
           tip = document.getElementById("readTip");
-        /* frasi in triestino per quando non ci sono pensieri */
+        /* frasi in triestino: le read grigie mostrano, mescolati, pensieri e frasi in triestino */
         const TRIESTINO = [
           "No se pol.",
           "Ocio che riva la bora!",
@@ -1520,6 +1520,13 @@
           "In Carso se pensa mejo.",
           "Sto genoma xe più complicà de un'osmiza de domenica.",
           "Se no xe oggi, sarà doman.",
+          "Xe più giorni che luganighe.",
+          "Viva l'A e po bon.",
+          "La gallina con do teste.",
+          "Un manigheto in bar Stadio.",
+          "Un toc al Pedocin.",
+          "Ciapa la 6 is my real life now.",
+          "El delfin convien più del bus, se te lo ciapi tanto.",
         ];
         let thoughts = [],
           papers = [];
@@ -1567,8 +1574,7 @@
           shown = null,
           on = false,
           t = 0,
-          last = 0,
-          lastPick = -1;
+          last = 0;
         function layout() {
           const d = Math.min(devicePixelRatio || 1, 2);
           W = box.clientWidth;
@@ -1582,12 +1588,15 @@
           let s = 11;
           const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
           rd = [];
+          let nHot = 0,
+            nGrey = 0;
           for (let row = 0; row < rows; row++) {
             let X = -r() * 80;
             while (X < W + 80) {
               const nearPeak = Math.abs(X - peak) < span && row < rows - 2;
               const len = nearPeak ? 46 + r() * 10 : 26 + r() * 60;
-              if (nearPeak || r() > 0.4) rd.push({ x: X, row, len, hot: nearPeak });
+              /* k: indice fisso della read tra le sue simili, così ogni read ha sempre la stessa frase o lo stesso articolo */
+              if (nearPeak || r() > 0.4) rd.push({ x: X, row, len, hot: nearPeak, k: nearPeak ? nHot++ : nGrey++ });
               X += len + (nearPeak ? 3 : 12 + r() * 46);
             }
           }
@@ -1624,17 +1633,14 @@
         const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
         function pick(r) {
           if (r.hot && papers.length) {
-            const p = papers[(Math.random() * papers.length) | 0];
+            const p = papers[r.k % papers.length];
             return `<small>Fresh paper${p.where ? " · " + esc(p.where) : ""}${p.date ? " · " + esc(p.date) : ""}</small>${esc(p.title)}<span class="by">${esc(
               p.by.length > 90 ? p.by.slice(0, 90) + "…" : p.by
             )}</span><a href="${esc(p.url)}" target="_blank" rel="noopener">Read it →</a>`;
           }
-          const pool = thoughts.length ? thoughts : TRIESTINO.map((text) => ({ text, lang: "triestino" }));
-          let k = (Math.random() * pool.length) | 0;
-          if (pool.length > 1 && k === lastPick) k = (k + 1) % pool.length;
-          lastPick = k;
-          const it = pool[k];
-          return `<small>${it.lang ? "In triestino" : "Thought" + (it.date ? " · " + esc(it.date) : "")}</small>${esc(it.text)}`;
+          const pool = thoughts.concat(TRIESTINO.map((text) => ({ text, lang: "triestino" })));
+          const it = pool[(r.k * 7) % pool.length];
+          return (it.lang ? "" : `<small>Thought${it.date ? " · " + esc(it.date) : ""}</small>`) + esc(it.text);
         }
         function show(r, px, py) {
           if (r === shown) return;
@@ -1655,32 +1661,28 @@
           tick();
           draw();
         }
-        let hideTimer = 0;
         box.addEventListener("pointermove", (e) => {
-          if (e.target === tip || tip.contains(e.target)) return clearTimeout(hideTimer);
+          if (e.target === tip || tip.contains(e.target)) return;
           const b = box.getBoundingClientRect(),
             px = e.clientX - b.left,
             py = e.clientY - b.top;
           hover = hit(px, py);
-          clearTimeout(hideTimer);
+          /* il testo resta finché non si sceglie un'altra read */
           if (hover) show(hover, px, py);
-          else hideTimer = setTimeout(() => show(null), 900);
           draw();
         });
         box.addEventListener("pointerleave", () => {
           hover = null;
-          hideTimer = setTimeout(() => show(null), 400);
           draw();
         });
-        /* telefono: un tocco su una read apre il suo testo, un tocco fuori lo chiude */
+        /* telefono: un tocco su una read apre il suo testo, che resta fino al tocco su un'altra read */
         box.addEventListener("click", (e) => {
           if (tip.contains(e.target)) return;
           const b = box.getBoundingClientRect(),
             px = e.clientX - b.left,
             py = e.clientY - b.top,
             r = hit(px, py);
-          shown = null;
-          show(r, px, py);
+          if (r) show(r, px, py);
         });
         new ResizeObserver(layout).observe(box);
         new IntersectionObserver(([en]) => {

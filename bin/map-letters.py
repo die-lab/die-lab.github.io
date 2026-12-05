@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Genera assets/img/bologna-letters.json: la mappa dei quartieri di Bologna in lettere.
+"""Genera una mappa in lettere per lo sfondo della home (es. assets/img/trieste-letters.json).
 
-Uso:  python3 bin/bologna-letters.py quartieri.geojson assets/img/bologna-letters.json
+Uso:  python3 bin/map-letters.py comuni.geojson assets/img/trieste-letters.json [larghezza]
 Richiede: pip install pillow
 
-Il geojson deve avere un poligono per quartiere con properties.name.
+Il geojson deve avere una zona (Polygon o MultiPolygon) per feature con properties.name, al massimo 9 zone.
 Il file prodotto ha lo stesso formato di hero-letters.json, così la home lo
 disegna con lo stesso codice:
-  lum    una cifra 0-9 per cella (9 = confine tra quartieri, 0 = fuori città)
-  grp    una cifra per cella: il numero del quartiere, 9 = fuori città
-  colors un colore per quartiere
-  names  il nome di ogni quartiere
+  lum    una cifra 0-9 per cella (9 = confine tra zone, 0 = fuori)
+  grp    una cifra per cella: il numero della zona, 9 = fuori
+  colors un colore per zona
+  names  il nome di ogni zona
 """
 import json
 import math
@@ -19,10 +19,13 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 src, out = sys.argv[1], sys.argv[2]
-GW = 200  # larghezza della griglia in celle
+GW = int(sys.argv[3]) if len(sys.argv) > 3 else 200  # larghezza della griglia in celle
 COLORS = ["#ff7a45", "#4fc3ff", "#7fd1c7", "#ff8fa3", "#c0a3ff", "#e8c48a"]
 
 feats = json.load(open(src))["features"]
+for f in feats:  # tutto come MultiPolygon
+    if f["geometry"]["type"] == "Polygon":
+        f["geometry"] = {"type": "MultiPolygon", "coordinates": [f["geometry"]["coordinates"]]}
 pts = [p for f in feats for poly in f["geometry"]["coordinates"] for ring in poly for p in ring]
 lon0, lon1 = min(p[0] for p in pts), max(p[0] for p in pts)
 lat0, lat1 = min(p[1] for p in pts), max(p[1] for p in pts)
@@ -79,4 +82,4 @@ json.dump(
     open(out, "w"),
     separators=(",", ":"),
 )
-print(f"{out}: {GW}x{GH} celle, {len(feats)} quartieri")
+print(f"{out}: {GW}x{GH} celle, {len(feats)} zone")

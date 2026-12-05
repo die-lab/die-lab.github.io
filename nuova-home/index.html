@@ -109,10 +109,10 @@ permalink: /
       .intro h1 {
         text-transform: none;
       }
-      /* ===== Mappa di Bologna in lettere (assets/img/bologna-letters.json) =====
+      /* ===== Mappa di Trieste in lettere (assets/img/trieste-letters.json) =====
          Un canvas fisso dietro tutta la pagina: lettere A C G U che disegnano i
-         quartieri di Bologna (i confini più chiari). Passando il mouse il quartiere
-         sotto si schiarisce, al click si colora per 10 secondi; scorrendo, la
+         comuni della provincia di Trieste (i confini più chiari), a schermo pieno.
+         Passando il mouse il comune sotto si schiarisce, al click si colora per 10 secondi; scorrendo, la
          mappa si attenua e resta come sfondo del sito. */
       #bases {
         position: fixed;
@@ -850,7 +850,7 @@ permalink: /
         determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>.
       </p>
       <div class="scroll-hint">↓ Scroll to explore</div>
-      <div class="hint">Bologna, by quartiere: click the map</div>
+      <div class="hint">Trieste, by comune: click the map</div>
     </section>
 
     <section class="reads" id="reads" aria-label="Reads of the day">
@@ -1417,7 +1417,7 @@ permalink: /
           intro = document.querySelector(".intro");
         let D;
         try {
-          const r = await fetch("/assets/img/bologna-letters.json");
+          const r = await fetch("/assets/img/trieste-letters.json");
           if (!r.ok) return;
           D = await r.json();
         } catch (e) {
@@ -1461,16 +1461,13 @@ permalink: /
           }
           return `hsl(${h * 60} ${Math.max(s, 0.45) * 100}% ${Math.min(Math.max(l, 0.58), 0.78) * 100}%)`;
         });
-        /* punto dello schermo -> [luminosità, gruppo]. La mappa sta intera nello schermo:
-           sul computer a destra (a sinistra c'è il testo), sul telefono centrata.
-           Fuori dalla città (gruppo 9) e attorno alla mappa restano lettere tenui. */
-        let top = 0; // la mappa sta sotto la foto a linee, così nella prima schermata si vede intera
+        /* punto dello schermo -> [luminosità, gruppo]. La mappa copre tutto lo schermo
+           (come background-size: cover), centrata: i bordi in eccesso restano fuori.
+           Il mare e fuori provincia (gruppo 9) restano lettere tenui. */
         function sample(cx, cy) {
-          const wide = W > 700,
-            room = H - top - 12,
-            s = wide ? Math.min((W * 0.58) / D.w, room / D.h) : Math.min(W / D.w, room / D.h),
-            ox = wide ? W - D.w * s - W * 0.03 : (W - D.w * s) / 2,
-            oy = top + (room - D.h * s) / 2;
+          const s = Math.max(W / D.w, H / D.h),
+            ox = (W - D.w * s) / 2,
+            oy = (H - D.h * s) / 2;
           const u = Math.floor((cx - ox) / s),
             v = Math.floor((cy - oy) / s);
           if (u < 0 || v < 0 || u >= D.w || v >= D.h) return [0, -1];
@@ -1489,8 +1486,6 @@ permalink: /
           CW = small ? 7 : 11;
           CH = small ? 9 : 14;
           FONT = `400 ${small ? 8 : 11}px "Space Mono", monospace`;
-          const art = document.getElementById("art");
-          top = art ? Math.min(H * 0.55, Math.max(0, art.getBoundingClientRect().bottom + scrollY + 8)) : 0;
           cells = [];
           for (let y = 4; y < H; y += CH)
             for (let X = 4; X < W; X += CW) {

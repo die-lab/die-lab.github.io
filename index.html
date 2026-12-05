@@ -90,10 +90,10 @@
       .intro h1 {
         text-transform: none;
       }
-      /* ===== Mappa di Bologna in lettere (assets/img/bologna-letters.json) =====
+      /* ===== Mappa di Trieste in lettere (assets/img/trieste-letters.json) =====
          Un canvas fisso dietro tutta la pagina: lettere A C G U che disegnano i
-         quartieri di Bologna (i confini più chiari). Passando il mouse il quartiere
-         sotto si schiarisce, al click si colora per 10 secondi; scorrendo, la
+         comuni della provincia di Trieste (i confini più chiari), a schermo pieno.
+         Passando il mouse il comune sotto si schiarisce, al click si colora per 10 secondi; scorrendo, la
          mappa si attenua e resta come sfondo del sito. */
       #bases {
         position: fixed;
@@ -804,7 +804,7 @@
       html {
         overflow-anchor: none;
       }
-    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a href="/papers/">Publications</a> <a href="/curriculum/">CV</a> <a href="/alternative/">Alt<span class="sfx">ernative</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <div class="art" id="art" aria-hidden="true"><span class="art-hint">Tap the picture</span></div> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Bologna, by quartiere: click the map</div> </section> <section class="reads" id="reads" aria-label="Reads of the day"> <div class="reads-head"> <div> <span class="k">Reads of the day</span> <h2>Thoughts, mapped</h2> </div> <div class="legend"> <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span> </div> </div> <div class="reads-box" id="readsBox"> <canvas id="readsCv" aria-hidden="true"></canvas> <div class="tip" id="readTip" role="status"></div> </div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe><span class="lock" id="previewLock">Tap to read</span> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
+    </style> </head> <body> <header> <span>Diego Carli</span> <nav> <a href="/papers/">Publications</a> <a href="/curriculum/">CV</a> <a href="/alternative/">Alt<span class="sfx">ernative</span></a> <button id="sound" aria-pressed="false">Sound: off</button> </nav> </header> <canvas id="bases" aria-hidden="true"></canvas> <section class="intro"> <div class="art" id="art" aria-hidden="true"><span class="art-hint">Tap the picture</span></div> <h1 id="name">die-lab</h1> <p> I study how the nuclear and mitochondrial genomes talk to each other — and the small RNAs of mitochondrial origin they use, the <em>smithRNAs</em>. </p> <div class="meta">Research fellow in evolutionary genomics · Università Cattolica del Sacro Cuore, Piacenza</div> <p> I develop bioinformatic pipelines for small RNA-seq and apply them to questions in evolutionary genomics, from the role of mitochondria in sex determination in bivalves to the possible bacterial origin of these regulatory elements in <i>Wolbachia</i>. </p> <div class="scroll-hint">↓ Scroll to explore</div> <div class="hint">Trieste, by comune: click the map</div> </section> <section class="reads" id="reads" aria-label="Reads of the day"> <div class="reads-head"> <div> <span class="k">Reads of the day</span> <h2>Thoughts, mapped</h2> </div> <div class="legend"> <span><i></i>a thought</span><span><i class="hot"></i>a fresh paper</span><span>hover or tap a read</span> </div> </div> <div class="reads-box" id="readsBox"> <canvas id="readsCv" aria-hidden="true"></canvas> <div class="tip" id="readTip" role="status"></div> </div> </section> <div class="preview"> <img id="previewImg" alt=""><span class="cap" id="previewCap"></span><iframe id="previewFrame" tabindex="-1" title="Page preview"></iframe><span class="lock" id="previewLock">Tap to read</span> </div> <main class="list" id="list"></main> <footer> <a href="https://github.com/die-lab" rel="external nofollow noopener" target="_blank">github.com/die-lab</a> <a href="https://orcid.org/0009-0003-3007-3737" rel="external nofollow noopener" target="_blank">ORCID</a> </footer> <div class="wipe" id="wipe"></div> <section class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="secTitle" aria-hidden="true"> <div class="bar"> <button id="secBack">← Back</button><span id="secPath"></span> </div> <article id="secBody"></article> </section> <div class="cursor" id="cursor"></div> <script>
       /* =====================================================
          1) CONTENUTI
          Voci scritte a mano; ogni voce apre una pagina in site/.
@@ -1333,7 +1333,7 @@
           intro = document.querySelector(".intro");
         let D;
         try {
-          const r = await fetch("/assets/img/bologna-letters.json");
+          const r = await fetch("/assets/img/trieste-letters.json");
           if (!r.ok) return;
           D = await r.json();
         } catch (e) {
@@ -1377,16 +1377,13 @@
           }
           return `hsl(${h * 60} ${Math.max(s, 0.45) * 100}% ${Math.min(Math.max(l, 0.58), 0.78) * 100}%)`;
         });
-        /* punto dello schermo -> [luminosità, gruppo]. La mappa sta intera nello schermo:
-           sul computer a destra (a sinistra c'è il testo), sul telefono centrata.
-           Fuori dalla città (gruppo 9) e attorno alla mappa restano lettere tenui. */
-        let top = 0; // la mappa sta sotto la foto a linee, così nella prima schermata si vede intera
+        /* punto dello schermo -> [luminosità, gruppo]. La mappa copre tutto lo schermo
+           (come background-size: cover), centrata: i bordi in eccesso restano fuori.
+           Il mare e fuori provincia (gruppo 9) restano lettere tenui. */
         function sample(cx, cy) {
-          const wide = W > 700,
-            room = H - top - 12,
-            s = wide ? Math.min((W * 0.58) / D.w, room / D.h) : Math.min(W / D.w, room / D.h),
-            ox = wide ? W - D.w * s - W * 0.03 : (W - D.w * s) / 2,
-            oy = top + (room - D.h * s) / 2;
+          const s = Math.max(W / D.w, H / D.h),
+            ox = (W - D.w * s) / 2,
+            oy = (H - D.h * s) / 2;
           const u = Math.floor((cx - ox) / s),
             v = Math.floor((cy - oy) / s);
           if (u < 0 || v < 0 || u >= D.w || v >= D.h) return [0, -1];
@@ -1405,8 +1402,6 @@
           CW = small ? 7 : 11;
           CH = small ? 9 : 14;
           FONT = `400 ${small ? 8 : 11}px "Space Mono", monospace`;
-          const art = document.getElementById("art");
-          top = art ? Math.min(H * 0.55, Math.max(0, art.getBoundingClientRect().bottom + scrollY + 8)) : 0;
           cells = [];
           for (let y = 4; y < H; y += CH)
             for (let X = 4; X < W; X += CW) {

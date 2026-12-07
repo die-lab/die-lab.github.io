@@ -1696,11 +1696,9 @@ permalink: /
              le read arancioni mostrano sempre paper, mai pensieri o frasi in triestino */
           let stale = [];
           /* i titoli arrivano con tag HTML anche già codificati (&lt;i&gt;): li tolgo entrambi */
-          const clean = (t) =>
-            new DOMParser()
-              .parseFromString(String(t).replace(/<[^>]+>/g, ""), "text/html")
-              .documentElement.textContent.replace(/<[^>]+>/g, "")
-              .trim();
+          /* il risultato è solo testo (passa comunque da esc() prima di finire nella pagina) */
+          const text = (h) => new DOMParser().parseFromString(h, "text/html").documentElement.textContent;
+          const clean = (t) => text(text(String(t))).trim();
           try {
             const c = JSON.parse(localStorage.getItem(KEY) || "null");
             if (c && Array.isArray(c.p) && c.p.length) {

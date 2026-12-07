@@ -1668,6 +1668,7 @@ permalink: /
           "Ciapa la 6 is my real life now.",
           "El delfin convien più del bus, se te lo ciapi tanto.",
         ];
+        const ownPapers = () => items.filter((it) => it.url && it.url.startsWith("/papers/") && it.desc);
         let thoughts = [],
           papers = [];
         fetch("/thoughts.json")
@@ -1691,34 +1692,57 @@ permalink: /
           } catch (e) {}
           const KEY = "dl-papers-day",
             today = new Date().toDateString();
+          /* l'ultima lista scaricata (anche di ieri) fa da riserva se Europe PMC è lento o irraggiungibile:
+             le read arancioni mostrano sempre paper, mai pensieri o frasi in triestino */
+          let stale = [];
+          /* i titoli arrivano con tag HTML anche già codificati (&lt;i&gt;): li tolgo entrambi */
+          const clean = (t) =>
+            new DOMParser()
+              .parseFromString(String(t).replace(/<[^>]+>/g, ""), "text/html")
+              .documentElement.textContent.replace(/<[^>]+>/g, "")
+              .trim();
           try {
             const c = JSON.parse(localStorage.getItem(KEY) || "null");
-            if (c && c.d === today && c.p.length) return (papers = c.p);
+            if (c && Array.isArray(c.p) && c.p.length) {
+              const saved = c.p.map((p) => ({ ...p, title: clean(p.title) }));
+              if (c.d === today) return (papers = saved);
+              stale = papers = saved;
+            }
           } catch (e) {}
           const day = (d) => d.toISOString().slice(0, 10),
             to = new Date(),
             from = new Date(Date.now() - 120 * 864e5);
           const q = `(TITLE_ABS:"small RNA" OR TITLE_ABS:smithRNA OR TITLE_ABS:"mitochondrial genome" OR TITLE_ABS:Wolbachia OR TITLE_ABS:"mitonuclear") AND FIRST_PDATE:[${day(from)} TO ${day(to)}]`;
           try {
+            const ctl = new AbortController(),
+              stop = setTimeout(() => ctl.abort(), 12000);
             const r = await fetch(
               "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=lite&pageSize=25&sort=CITED%20desc&query=" +
-                encodeURIComponent(q)
+                encodeURIComponent(q),
+              { signal: ctl.signal }
             );
+            clearTimeout(stop);
             const d = await r.json();
-            papers = (d.resultList?.result || [])
+            const fresh = (d.resultList?.result || [])
               .filter((p) => p.title)
               .slice(0, 14)
               .map((p) => ({
-                title: p.title.replace(/<[^>]+>/g, ""),
+                title: clean(p.title),
                 by: p.authorString || "",
                 where: p.journalTitle || p.bookOrReportDetails?.publisher || (p.source === "PPR" ? "Preprint" : ""),
                 date: p.firstPublicationDate || "",
                 url: p.doi ? "https://doi.org/" + p.doi : `https://europepmc.org/article/${p.source}/${p.id}`,
               }));
-            try {
-              if (papers.length) localStorage.setItem(KEY, JSON.stringify({ d: today, p: papers }));
-            } catch (e) {}
+            if (fresh.length) {
+              papers = fresh;
+              try {
+                localStorage.setItem(KEY, JSON.stringify({ d: today, p: papers }));
+              } catch (e) {}
+            }
           } catch (e) {}
+          /* niente rete e niente lista salvata: i paper del sito, così l'arancione resta un paper */
+          if (!papers.length && !stale.length)
+            papers = ownPapers().map((p) => ({ title: p.name, by: p.desc.split(". ")[0], where: p.kind, date: "", url: p.url }));
         })();
 
         let W = 0,
@@ -1792,6 +1816,8 @@ permalink: /
               p.by.length > 90 ? p.by.slice(0, 90) + "…" : p.by
             )}</span>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Read it →</a>` : ""}`;
           }
+          /* read arancione mentre la lista dei paper sta ancora arrivando */
+          if (r.hot) return `<small>Fresh paper</small>Loading today's papers…`;
           const pool = thoughts.concat(TRIESTINO.map((text) => ({ text, lang: "triestino" })));
           const it = pool[(r.k * 7) % pool.length];
           return (it.lang ? "" : `<small>Thought${it.date ? " · " + esc(it.date) : ""}</small>`) + esc(it.text);
